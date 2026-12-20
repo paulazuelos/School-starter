@@ -1,6 +1,6 @@
 // Garde l'appli en mémoire pour qu'elle marche sans connexion.
 // Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'petite-ecole-v10';
+const VERSION = 'petite-ecole-v11';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'js/data.js', 'js/core.js', 'js/ex-choix.js', 'js/ex-sons.js', 'js/ex-manip.js', 'js/ex-trace.js', 'js/voix.js', 'js/start.js',
