@@ -14,7 +14,7 @@ const choices = (ans, pool, k) => { const o = shuffle(pool.filter(v => v !== ans
 /* ---------- sauvegarde ---------- */
 const KEY = 'petite-ecole-v1';
 const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, off: {}, updated: 0,
-  set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false, rot: 3, rotMode: 'suggest' }, run: { id: '', n: 0 }, lastp: {} });
+  set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false, rot: 3, rotMode: 'suggest' }, run: { id: '', n: 0 }, lastp: {}, gold: [], defisDays: {} });
 let S = def();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...def(), ...o, set: { ...def().set, ...(o.set || {}) } } } catch (e) {}
 const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
@@ -125,6 +125,35 @@ function suggestNext(ex) { const pool = exOn().filter(x => x.id !== ex && !resti
   for (const f of SUGGEST) { const id = f(ex); if (id && pool.some(x => x.id === id)) return id }
   const sr = id => (S.st[id] || {}).series || 0, lp = id => (S.lastp || {})[id] || '';
   return pool.slice().sort((a, b) => (sr(a.id) - sr(b.id)) || (lp(a.id) < lp(b.id) ? -1 : lp(a.id) > lp(b.id) ? 1 : 0))[0].id }
+/* ---------- mes défis du jour : le moins réussi, le moins joué, un exercice nouveau ----------
+   Choisis une fois par jour parmi les exercices actifs. Une série terminée relève le défi : étoiles doublées ;
+   les 3 défis relevés donnent un autocollant doré. */
+const rngOf = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let a = h >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
+function defisToday() {
+  const d = dayKey(), prev = S.defis && S.defis.d === d ? S.defis : null;
+  if (prev && prev.ids.length && prev.ids.every(isOn)) return prev;
+  const on = exOn(), rnd = rngOf(d + 'defis'), st = id => S.st[id] || { ok: 0, tot: 0, series: 0 }, lp = id => (S.lastp || {})[id] || '', ids = [], why = [];
+  const add = (id, w) => { if (id && !ids.includes(id) && ids.length < 3) { ids.push(id); why.push(w) } };
+  const played = on.filter(x => st(x.id).tot > 0);
+  if (played.length) add(played.slice().sort((a, b) => st(a.id).ok / st(a.id).tot - st(b.id).ok / st(b.id).tot)[0].id, 'À retravailler');
+  const lw = played.filter(x => !ids.includes(x.id)).sort((a, b) => ((st(a.id).series || 0) - (st(b.id).series || 0)) || (lp(a.id) < lp(b.id) ? -1 : lp(a.id) > lp(b.id) ? 1 : 0))[0]; if (lw) add(lw.id, 'Peu joué');
+  const never = on.filter(x => !st(x.id).tot && !ids.includes(x.id)); if (never.length) add(never[Math.floor(rnd() * never.length)].id, 'Nouveau');
+  /* compléter en variant les domaines */
+  for (const x of on.map(x => [rnd(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]).sort((a, b) => ids.filter(i => EX[i].dom === a.dom).length - ids.filter(i => EX[i].dom === b.dom).length)) add(x.id, 'Pour varier');
+  S.defis = { d, ids, why, done: prev ? prev.done.filter(x => ids.includes(x)) : [], said: prev ? prev.said : false }; save(); return S.defis;
+}
+function defisStreak() { let n = 0; const x = new Date(); if (!S.defisDays[dayKey(x)]) x.setDate(x.getDate() - 1); while (S.defisDays[dayKey(x)]) { n++; x.setDate(x.getDate() - 1) } return n }
+const defisSay = df => ['Tes défis du jour :', ...df.ids.filter(id => !df.done.includes(id)).flatMap((id, i, a) => [EX[id].name + (i < a.length - 1 ? ',' : '.'), 150]), 'Chaque défi double tes étoiles !'];
+function drawDefis() {
+  const df = defisToday(), n = df.done.length, k = defisStreak(), all = n === df.ids.length;
+  $('defis').innerHTML = '<div class="dfh"><b>Mes défis du jour' + (k > 1 ? ' <span class="emo">🔥</span>' + k : '') + '</b><button class="round" id="dfSay" aria-label="Écouter mes défis"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></button></div>' +
+    '<div class="dfl">' + df.ids.map(id => { const x = EX[id], ok = df.done.includes(id);
+      return '<button class="df' + (ok ? ' ok' : '') + (resting(id) ? ' rest' : '') + '" data-ex="' + id + '"><span class="x2">' + (ok ? '✓' : '×2') + '</span>' + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b></button>' }).join('') + '</div>';
+  /* annonce une fois par jour, quand l'enfant a déjà touché l'écran (la voix ne peut pas parler avant) */
+  if (!df.said && !all && navigator.userActivation && navigator.userActivation.hasBeenActive) { df.said = true; save(); say(defisSay(df)) }
+}
+SUGGEST.push(ex => { const df = defisToday(); return df.ids.find(id => id !== ex && !df.done.includes(id) && !resting(id)) });
 const lvOf = id => Math.min(EX[id].levels.length, Math.max(1, S.lv[id] || 1));
 
 /* ---------- écrans ---------- */
@@ -138,7 +167,7 @@ function show(id) {
 function drawHome() {
   $('homeBug').innerHTML = bug();
   $('hi').textContent = S.name ? 'Bonjour ' + S.name + ' !' : 'Bonjour !';
-  $('nStars').textContent = S.stars; $('nStick').textContent = S.stickers.length;
+  $('nStars').textContent = S.stars; $('nStick').textContent = S.stickers.length + (S.gold || []).length; drawDefis();
   $('doms').innerHTML = DOMAINS.filter(d => exOn().some(x => x.dom === d.id)).map(d => '<button class="dom" data-dom="' + d.id + '" style="background:' + d.c + '">' + emo(d.e) + '<b>' + d.name + '</b></button>').join('');
 }
 function drawDom() {
@@ -148,7 +177,8 @@ function drawDom() {
     return '<button class="tile' + (resting(x.id) ? ' rest' : '') + '" data-ex="' + x.id + '" style="--c:' + d.c + '">' + (resting(x.id) ? '<span class="zz emo">😴</span>' : '') + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b><span class="dots">' + Array.from({ length: m }, (_, i) => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</span></button>' }).join('');
 }
 function drawAlbum() {
-  $('albN').textContent = S.stickers.length + ' / ' + STICKERS.length;
+  $('albN').textContent = (S.stickers.length + S.gold.length) + ' / ' + (STICKERS.length + GOLD.length);
+  $('goldGrid').innerHTML = GOLD.map((s, i) => S.gold.includes(i) ? '<button class="emo goldy" data-gold="' + i + '" aria-label="' + esc(s[1]) + '">' + s[0] + '</button>' : '<button class="off" disabled>?</button>').join('');
   $('albumGrid').innerHTML = STICKERS.map((s, i) => S.stickers.includes(i) ? '<button class="emo" data-st="' + i + '" aria-label="' + esc(s[1]) + '">' + s[0] + '</button>' : '<button class="off" disabled>?</button>').join('');
 }
 
@@ -205,22 +235,26 @@ $('stage').addEventListener('click', e => {
 function finishRun() {
   const r = RUN, max = r.ex.levels.length, st = S.st[r.id] || (S.st[r.id] = { ok: 0, tot: 0, series: 0 });
   st.ok += r.good; st.tot += r.n; st.series++;
-  S.series++; S.stars += r.good + (r.good === r.n ? 2 : 0);
+  S.series++; const gained = r.good + (r.good === r.n ? 2 : 0); S.stars += gained;
   const up = r.good >= Math.ceil(r.n * .8) && r.l < max && lvOf(r.id) === r.l; if (up) S.lv[r.id] = r.l + 1;
   const free = STICKERS.map((_, i) => i).filter(i => !S.stickers.includes(i)); const sk = free.length ? pick(free) : pick(STICKERS.map((_, i) => i));
   const isNew = !S.stickers.includes(sk); if (isNew) S.stickers.push(sk);
   noteRun(r.id); S.lastp = S.lastp || {}; S.lastp[r.id] = dayKey();
+  const df = defisToday(); let defi = false, gk = null;
+  if (df.ids.includes(r.id) && !df.done.includes(r.id)) { df.done.push(r.id); defi = true; S.stars += gained;
+    if (df.done.length === df.ids.length) { S.defisDays[dayKey()] = 1; const fg = GOLD.map((_, i) => i).filter(i => !S.gold.includes(i)); gk = fg.length ? pick(fg) : pick(GOLD.map((_, i) => i)); if (!S.gold.includes(gk)) S.gold.push(gk) } }
   const sug = needChange(r.id) ? suggestNext(r.id) : null, tired = resting(r.id);
   save();
   show('done'); $('doneBug').innerHTML = bug();
   $('doneTitle').textContent = S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !';
   $('doneStars').innerHTML = r.res.map(ok => emo('⭐', ok ? '' : 'off')).join('');
-  $('doneLv').hidden = !up;
+  $('doneLv').hidden = !up; $('doneDefi').hidden = !defi; $('doneGoldBox').hidden = gk === null;
+  if (gk !== null) { $('doneGold').textContent = GOLD[gk][0]; $('doneGoldName').textContent = 'Autocollant doré : ' + GOLD[gk][1] + ' !' }
   const sb = $('doneSug'); sb.hidden = !sug; if (sug) { const x = EX[sug]; sb.dataset.ex = sug; sb.innerHTML = (x.icon ? emo(x.icon) : '<span class="let" style="font-size:40px">' + esc(x.ic) + '</span>') + 'On essaie : ' + esc(ask(x.name)) }
   $('doneAgain').hidden = !!(sug && tired); $('doneAgain').classList.toggle('small', !!sug);
   $('doneSticker').textContent = STICKERS[sk][0]; $('doneStickName').textContent = (isNew ? 'Nouvel autocollant : ' : 'Encore ') + STICKERS[sk][1];
   beep(SND.win); confetti(); happy();
-  say([S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !', ...(up ? ['Tu passes au niveau suivant !'] : []), (isNew ? 'Tu gagnes un nouvel autocollant : ' : 'Tu gagnes encore ') + STICKERS[sk][1] + ' !', ...(sug ? [400, 'Tu as beaucoup joué à : ' + r.ex.name + '.', ...(tired ? ['Il va faire dodo un peu.'] : []), 'Et si on essayait : ' + ask(EX[sug].name)] : [])]);
+  say([S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !', ...(up ? ['Tu passes au niveau suivant !'] : []), ...(defi ? ['Défi relevé ! Tes étoiles sont doublées.'] : []), (isNew ? 'Tu gagnes un nouvel autocollant : ' : 'Tu gagnes encore ') + STICKERS[sk][1] + ' !', ...(gk !== null ? [300, 'Tu as relevé tes trois défis du jour ! Tu gagnes un autocollant doré :', GOLD[gk][1] + ' !'] : []), ...(sug ? [400, 'Tu as beaucoup joué à : ' + r.ex.name + '.', ...(tired ? ['Il va faire dodo un peu.'] : []), 'Et si on essayait : ' + ask(EX[sug].name)] : [])]);
   if (S.set.max && Date.now() - sessionStart > S.set.max * 60000) setTimeout(() => { if (scr === 'done') { show('pause'); $('pauseBug').innerHTML = bug(); say(['C’est l’heure de la pause ! On rejoue plus tard ?']) } }, 4500);
 }
 
@@ -231,6 +265,8 @@ document.addEventListener('click', e => {
   const d = t.closest('[data-dom]'); if (d) { curDom = d.dataset.dom; beep(SND.tap); show('dom'); say(DOMAINS.find(x => x.id === curDom).say); return }
   const x = t.closest('[data-ex]'); if (x) { const id = x.dataset.ex; if (resting(id)) { beep(SND.ko); x.classList.remove('nope'); void x.offsetWidth; x.classList.add('nope'); say(['Cet exercice fait dodo. Choisis-en un autre !']); return } beep(SND.tap); startEx(id); return }
   const s = t.closest('[data-st]'); if (s) { say(STICKERS[+s.dataset.st][1]); return }
+  const gg = t.closest('[data-gold]'); if (gg) { say(GOLD[+gg.dataset.gold][1]); return }
+  if (t.closest('#dfSay')) { say(defisSay(defisToday())); return }
 });
 $('quit').addEventListener('click', () => { RUN = null; show('dom') });
 $('again').addEventListener('click', () => { if (RUN && RUN.q) sayQ(RUN.q) });

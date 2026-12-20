@@ -11,7 +11,11 @@ Construit sur la base de [Maths en étoiles](https://github.com/paulazuelos/math
 - **Pas d'échec** : on réessaie jusqu'à trouver ; après deux erreurs, la bonne réponse est montrée.
 - **Niveaux par exercice** : un niveau monte quand l'enfant réussit 4 questions sur 5 du premier coup.
 - **Récompenses** : des étoiles et un autocollant d'animal à chaque série, à collectionner dans l'album.
-- **Espace parents** protégé par un calcul : prénom, durée maximale d'une séance, voix, niveaux.
+- **Mes défis du jour** : 3 exercices par jour (le moins réussi, le moins joué, un nouveau), annoncés par Coco ; chaque défi relevé double les étoiles,
+  et les 3 défis donnent un **autocollant doré** (12 à collectionner, avec le nombre de jours d'affilée).
+- **Changer d'exercice** : après N séries d'affilée du même exercice (réglable, 3 par défaut), Coco propose un autre exercice ;
+  en mode strict, l'exercice « fait dodo » jusqu'à ce qu'un autre soit joué.
+- **Espace parents** protégé par un calcul : prénom, durée maximale d'une séance, changement d'exercice, voix, niveaux, exercices désactivables.
 - **Hors ligne** : l'appli s'installe sur l'écran d'accueil et garde ses fichiers en mémoire.
 
 ## Exercices

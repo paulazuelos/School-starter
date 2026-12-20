@@ -92,4 +92,10 @@ const STICKERS = [
  ['🚂','un train'],['⭐','une étoile'],['🎠','un manège'],['🏰','un château']
 ];
 
+/* Autocollants dorés : un par journée où les 3 défis du jour sont relevés */
+const GOLD = [
+ ['🏆','une coupe'],['🥇','une médaille d’or'],['👑','une couronne'],['💎','un diamant'],['🌟','une étoile brillante'],['🎖️','une décoration'],
+ ['🐉','un dragon'],['🦚','un paon'],['🐠','un poisson tropical'],['🌞','un soleil'],['🍯','un pot de miel'],['🎺','une trompette']
+];
+
 const NUMW = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt','vingt et un','vingt-deux','vingt-trois','vingt-quatre','vingt-cinq','vingt-six','vingt-sept','vingt-huit','vingt-neuf','trente'];

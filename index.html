@@ -67,6 +67,15 @@ section[hidden],[hidden]{display:none!important}
 .doms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dom{border-radius:28px;padding:18px 12px 14px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:170px;justify-content:center;box-shadow:0 7px 0 rgba(0,0,0,.18)}
 .dom .emo{font-size:64px}
+.defis{background:var(--card);border-radius:26px;padding:12px 14px 14px;box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;gap:10px}
+.dfh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dfh b{font-size:22px;font-weight:600}.dfh .round{width:48px;height:48px}
+.dfl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.df{background:var(--bg);border-radius:20px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;text-align:center}
+.df .emo{font-size:44px}.df .ic{font:700 32px/1 Andika,sans-serif;height:44px;display:grid;place-items:center}
+.df b{font-size:14px;line-height:1.1;font-weight:600}
+.df .x2{position:absolute;top:-8px;right:-4px;background:#ffb400;color:#3b2a00;border-radius:12px;padding:2px 8px;font-size:15px}
+.df.ok{background:#c9f5e4}.df.ok .x2{background:var(--ok);color:#fff}.df.rest{opacity:.5;filter:grayscale(.7)}
+.goldy{background:linear-gradient(#fff6d0,#ffd86b)!important;box-shadow:0 0 0 4px #ffb400,0 4px 0 #c98a00!important}
 .dom b{font-size:26px;font-weight:600;text-shadow:0 2px 0 rgba(0,0,0,.15)}
 .dom:active,.tile:active,.opt:active{transform:translateY(3px)}
 </style>
@@ -76,6 +85,7 @@ section[hidden],[hidden]{display:none!important}
     <button class="round" id="parentBtn" aria-label="Espace parents"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.9 5.5l2 1.6-2 3.4-2.4-.9a8 8 0 01-2.3 1.3L15.8 21h-4l-.4-2.6a8 8 0 01-2.3-1.3l-2.4.9-2-3.4 2-1.6a8 8 0 010-2.6l-2-1.6 2-3.4 2.4.9a8 8 0 012.3-1.3L11.8 3h4l.4 2.6a8 8 0 012.3 1.3l2.4-.9 2 3.4-2 1.6a8 8 0 010 2.6z"/></svg></button>
   </div>
   <div class="hello"><span id="homeBug"></span><div><h1 id="hi">Bonjour !</h1><div class="bank"><span class="pill"><span class="emo">⭐</span><span id="nStars">0</span></span><span class="pill"><span class="emo">📒</span><span id="nStick">0</span></span></div></div></div>
+  <div class="defis" id="defis"></div>
   <div class="doms" id="doms"></div>
 </section>
 
@@ -185,7 +195,7 @@ section[hidden],[hidden]{display:none!important}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 <section id="done" hidden>
-  <div class="card donebox"><span id="doneBug"></span><h2 id="doneTitle">Bravo !</h2><div class="stars" id="doneStars"></div><div class="lvup" id="doneLv" hidden>Niveau suivant !</div><div class="emo sticker" id="doneSticker"></div><div id="doneStickName"></div></div>
+  <div class="card donebox"><span id="doneBug"></span><h2 id="doneTitle">Bravo !</h2><div class="stars" id="doneStars"></div><div class="lvup" id="doneLv" hidden>Niveau suivant !</div><div class="lvup" id="doneDefi" hidden style="background:#ffb400;color:#3b2a00">Défi relevé : étoiles ×2 !</div><div class="emo sticker" id="doneSticker"></div><div id="doneStickName"></div><div id="doneGoldBox" hidden style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="emo sticker goldy" id="doneGold" style="border-radius:30px;padding:10px 18px"></div><b id="doneGoldName"></b></div></div>
   <button class="btnbig sug" id="doneSug" hidden></button>
   <div class="btnrow"><button class="btnbig go" id="doneAgain"><span class="emo">🔁</span>Encore</button><button class="btnbig alt" data-home><span class="emo">🏠</span>Maison</button></div>
 </section>
@@ -198,6 +208,9 @@ section[hidden],[hidden]{display:none!important}
 </style>
 <section id="album" hidden>
   <div class="top"><button class="round" data-home aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><h2>Mon album</h2><span class="pill"><span id="albN"></span></span></div>
+  <h3 id="goldTitle" style="font-size:22px">Autocollants dorés</h3>
+  <div class="album" id="goldGrid"></div>
+  <h3 style="font-size:22px">Autocollants</h3>
   <div class="album" id="albumGrid"></div>
 </section>
 
