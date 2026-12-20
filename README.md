@@ -71,11 +71,22 @@ Chaque lettre et chaque chiffre est décrit dans `js/ex-trace.js` comme une suit
 (le O part du haut et tourne vers la gauche, le E commence par le trait vertical…). L'enfant part du point vert ; une bille lui montre
 le chemin ; le trait se colore à mesure qu'il le suit. Un trait abandonné en route est à refaire.
 
+## La voix
+
+- Les consignes, les mots et les syllabes sont lus par la **voix française du téléphone** (synthèse vocale d'Android, qui marche hors ligne
+  quand la voix française est installée). L'espace parents permet de choisir la voix et la vitesse.
+- Les **sons isolés** (« fffff », « p »…) et les encouragements peuvent être **enregistrés avec la voix du parent**, dans l'espace parents,
+  section *Ma voix* : ils servent aussitôt sur le téléphone, et s'exportent en .zip pour être ajoutés au dossier `audio/`.
+  Voir [RECORDINGS.md](RECORDINGS.md).
+
 ## Fichiers
 
 - `index.html` : écrans et styles
 - `js/data.js` : lexique illustré (emoji, syllabes, phonèmes), noms des lettres, autocollants
 - `js/core.js` : sauvegarde, voix, moteur de séries, récompenses, espace parents
 - `js/ex-*.js` : exercices, par lot
+- `js/voix.js` : studio d'enregistrement de la voix du parent, export .zip, chargement de `audio/`
+- `audio/` : voix enregistrées (`index.json` relie chaque son à son fichier)
+- `js/vendor/jszip.min.js` : JSZip 3.10.1 (licence MIT), pour l'export .zip
 - `sw.js` : mode hors ligne. **Changer `VERSION` à chaque modification.**
 - `fonts/` : Fredoka et Andika (police conçue pour l'apprentissage de la lecture), licence SIL Open Font License
