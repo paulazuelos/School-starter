@@ -9,7 +9,8 @@ const frame = (n, w = 190) => { let s = '<svg viewBox="0 0 104 44" width="' + w 
 /* points en désordre */
 const scatterDots = (n, sz = 150) => { const pts = place(n, 16); return '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '"><rect x="1" y="1" width="98" height="98" rx="14" fill="#fff" stroke="#1b2a41" stroke-width="2"/>' + pts.map(([x, y]) => '<circle cx="' + (8 + x * .84) + '" cy="' + (8 + y * .84) + '" r="7" fill="#9b5de5"/>').join('') + '</svg>' };
 /* une main qui montre k doigts (index d'abord, le pouce en dernier) */
-const hand = (k, w = 64) => { const sk = 'fill="#ffcf9f" stroke="#c98250" stroke-width="2"'; let s = '<svg viewBox="0 0 64 78" width="' + w + '" aria-hidden="true">';
+/* le pouce levé dépasse à gauche de la paume (jusqu'à x = -14) : le cadre du dessin commence donc à -16 */
+const hand = (k, w = 64) => { const sk = 'fill="#ffcf9f" stroke="#c98250" stroke-width="2"'; let s = '<svg viewBox="-16 0 80 78" width="' + Math.round(w * 80 / 64) + '" aria-hidden="true">';
   const xs = [15, 25, 35, 45], tops = [8, 3, 8, 16];
   for (let i = 0; i < 4; i++) { const y = k > i ? tops[i] : 30; s += '<rect x="' + (xs[i] - 4.5) + '" y="' + y + '" width="9" height="' + (48 - y) + '" rx="4.5" ' + sk + '/>' }
   s += k >= 5 ? '<rect x="1" y="34" width="9" height="26" rx="4.5" transform="rotate(-38 6 58)" ' + sk + '/>' : '<rect x="6" y="44" width="9" height="15" rx="4.5" transform="rotate(-62 10 52)" ' + sk + '/>';
