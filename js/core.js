@@ -26,18 +26,33 @@ const sessionStart = Date.now();
 const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
 const REC = {};            // id de son -> URL d'un enregistrement (rempli par la voix du parent)
 let VOICE = null, sayTok = 0, curAudio = null;
-function frVoices() { try { return TTS ? TTS.getVoices().filter(v => /^fr/i.test(v.lang)) : [] } catch (e) { return [] } }
-function pickVoice() { const vs = frVoices(); VOICE = vs.find(v => v.name === S.set.voice) || vs.find(v => /fr[-_]FR/i.test(v.lang) && v.localService) || vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs[0] || null }
-if (TTS) { pickVoice(); TTS.onvoiceschanged = () => { pickVoice(); if (!$('parents').hidden) fillVoices() } }
-function tts(text) {
+/* Sur Android, Chrome donne souvent une liste de voix vide ou incomplète au chargement (elle arrive plus tard,
+   parfois seulement après une première phrase), alors que la synthèse marche : on n'en dépend pas.
+   Sans voix française listée, on parle quand même en demandant la langue fr-FR : le téléphone
+   utilise alors sa voix française par défaut. Les langues Android s'écrivent parfois « fr_FR » ou « fra ». */
+const isFr = v => /^fr/i.test(String(v.lang || '').replace('_', '-'));
+function allVoices() { try { return TTS ? TTS.getVoices() || [] : [] } catch (e) { return [] } }
+function frVoices() { return allVoices().filter(isFr) }
+function pickVoice() { const vs = frVoices(), fr = v => /fr[-_]fr/i.test(v.lang);
+  VOICE = vs.find(v => v.name === S.set.voice) || (S.set.voice ? null : vs.find(v => fr(v) && v.localService) || vs.find(fr) || vs[0]) || null }
+function voicesChanged() { pickVoice(); if (!$('parents').hidden) fillVoices() }
+if (TTS) {
+  pickVoice();
+  try { TTS.addEventListener('voiceschanged', voicesChanged) } catch (e) { TTS.onvoiceschanged = voicesChanged }
+  let n = 0; const poll = setInterval(() => { if (allVoices().length || ++n > 20) { clearInterval(poll); voicesChanged() } }, 250);
+}
+const LIVE = new Set();   // garde les phrases en cours : Chrome peut sinon les oublier et ne jamais signaler leur fin
+function tts(text, watch) {
   return new Promise(res => {
     if (!TTS || !text) return res();
-    let done = false; const fin = () => { if (!done) { done = true; res() } };
+    let done = false; const fin = () => { if (!done) { done = true; LIVE.delete(u); res() } };
+    let u;
     try {
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (VOICE) u.voice = VOICE; u.rate = S.set.rate || 0.9; u.pitch = 1.05;
-      u.onend = fin; u.onerror = fin; TTS.speak(u);
-      setTimeout(fin, 1200 + text.length * 110 / (S.set.rate || 0.9));
-    } catch (e) { fin() }
+      u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (VOICE) u.voice = VOICE; u.rate = S.set.rate || 0.9; u.pitch = 1.05;
+      u.onend = fin; u.onerror = e => { if (watch) watch('error', e.error); fin() }; if (watch) u.onstart = () => watch('start');
+      LIVE.add(u); if (TTS.paused) TTS.resume(); TTS.speak(u);
+      setTimeout(fin, 1500 + text.length * 110 / (S.set.rate || 0.9));
+    } catch (e) { if (watch) watch('error', e.message); fin() }
   });
 }
 function playUrl(url) {
@@ -47,8 +62,9 @@ function playUrl(url) {
   });
 }
 const sound = id => REC[id] ? playUrl(REC[id]) : tts((PH[id] && PH[id].fb) || id);
-function stopSay() { sayTok++; try { TTS && TTS.cancel() } catch (e) {} if (curAudio) { try { curAudio.pause() } catch (e) {} curAudio = null } }
-async function say(parts) { stopSay(); const tok = sayTok; await wait(60); return speak(parts, tok) }
+/* on n'annule que si quelque chose parle vraiment : sur Android, annuler juste avant de parler fait parfois sauter la phrase suivante */
+function stopSay() { sayTok++; try { if (TTS && (TTS.speaking || TTS.pending)) TTS.cancel() } catch (e) {} if (curAudio) { try { curAudio.pause() } catch (e) {} curAudio = null } }
+async function say(parts) { const busy = TTS && (TTS.speaking || TTS.pending); stopSay(); const tok = sayTok; if (busy) await wait(80); return speak(parts, tok) }
 async function speak(parts, tok) {
   for (const p of [].concat(parts || [])) {
     if (tok !== sayTok) return;
@@ -61,7 +77,7 @@ async function speak(parts, tok) {
 /* consigne d'une question ; si la question a optSay, la voix nomme ensuite chaque image en l'éclairant */
 async function sayQ(q) {
   if (!q.optSay) return say(q.say);
-  stopSay(); const tok = sayTok; await wait(60); await speak(q.say, tok);
+  const busy = TTS && (TTS.speaking || TTS.pending); stopSay(); const tok = sayTok; if (busy) await wait(80); await speak(q.say, tok);
   for (let i = 0; i < q.optSay.length; i++) {
     if (tok !== sayTok || !RUN || RUN.q !== q) return;
     const b = document.querySelector('#stage .opt[data-i="' + i + '"]'); if (b) b.classList.add('lit');
@@ -215,10 +231,28 @@ $('gatePad').addEventListener('click', e => { const b = e.target.closest('[data-
 
 /* ---------- espace parents ---------- */
 let resetArm = false;
-function fillVoices() { const vs = frVoices(), sel = $('pVoice');
-  sel.innerHTML = '<option value="">Voix française par défaut</option>' + vs.map(v => '<option value="' + esc(v.name) + '">' + esc(v.name + ' (' + v.lang + ')' + (v.localService ? '' : ' · en ligne')) + '</option>').join('');
-  sel.value = S.set.voice || '';
-  $('pVoiceNote').textContent = !TTS ? 'Ce navigateur ne sait pas parler : les consignes ne seront pas lues.' : vs.length ? vs.length + ' voix française' + (vs.length > 1 ? 's' : '') + ' disponible' + (vs.length > 1 ? 's' : '') + '. Choisis-en une marquée sans « en ligne » pour jouer sans connexion.' : 'Aucune voix française trouvée : installe-la dans les réglages Android (Synthèse vocale).' }
+let voiceTest = '';
+function fillVoices() { const vs = frVoices(), all = allVoices(), sel = $('pVoice');
+  sel.innerHTML = '<option value="">Voix française par défaut du téléphone</option>' + vs.map(v => '<option value="' + esc(v.name) + '">' + esc(v.name + ' (' + v.lang + ')' + (v.localService ? '' : ' · en ligne')) + '</option>').join('');
+  sel.value = vs.some(v => v.name === S.set.voice) ? S.set.voice : '';
+  $('pVoiceNote').textContent = !TTS ? 'Ce navigateur ne sait pas lire à voix haute : ouvre l’appli dans Chrome.'
+    : (vs.length ? vs.length + ' voix française' + (vs.length > 1 ? 's' : '') + ' proposée' + (vs.length > 1 ? 's' : '') + ' par le navigateur. Sans connexion, préfère une voix sans « en ligne ».'
+      : 'Le navigateur ne donne pas la liste des voix (' + (all.length ? all.length + ' voix, aucune en français' : 'liste vide') + '), ce qui est fréquent sur Android : l’appli utilise alors la voix française par défaut du téléphone.')
+    + (voiceTest ? ' ' + voiceTest : ' Touche « Tester la voix » pour vérifier.') }
+/* test réel : on écoute ce que fait la voix (début, erreur ou rien) et on l'affiche */
+function testVoice() {
+  if (!TTS) { voiceTest = ''; return fillVoices() }
+  stopSay(); let started = false, err = '';
+  voiceTest = 'Test en cours…'; fillVoices();
+  const watch = (ev, code) => { if (ev === 'start') { started = true; voiceTest = '✓ La voix fonctionne.'; fillVoices() } else { err = code || 'inconnue'; } };
+  const txt = 'Bonjour' + (S.name ? ' ' + S.name : '') + ' ! Touche la lettre ' + L('B') + '. Combien de pommes ? ' + N(7) + '.';
+  tts(txt, watch);
+  setTimeout(() => { if (started) return; voiceTest = err
+      ? '✗ Le téléphone a refusé de parler (erreur : ' + err + '). Vérifie dans Réglages › Synthèse vocale que la langue française est installée, puis réessaie.'
+      : '✗ Aucun son détecté. Monte le volume « Multimédia » (la synthèse vocale l’utilise), vérifie que le téléphone n’est pas en mode silencieux, puis réessaie. Si ça ne marche toujours pas, ouvre l’appli dans Chrome plutôt que dans un autre navigateur.';
+    fillVoices() }, 5000);
+  setTimeout(voicesChanged, 1500);   // la liste arrive parfois après une première phrase
+}
 function drawParents() {
   $('pName').value = S.name; $('pN').value = String(S.set.n); $('pMax').value = String(S.set.max); $('pRate').value = String(S.set.rate);
   fillVoices(); resetArm = false; $('pReset').className = 'btn danger'; $('pReset').textContent = 'Effacer la progression';
@@ -232,7 +266,7 @@ $('pN').addEventListener('change', e => { S.set.n = +e.target.value; save() });
 $('pMax').addEventListener('change', e => { S.set.max = +e.target.value; save() });
 $('pRate').addEventListener('change', e => { S.set.rate = +e.target.value; save() });
 $('pVoice').addEventListener('change', e => { S.set.voice = e.target.value; pickVoice(); save() });
-$('pTest').addEventListener('click', () => say(['Bonjour' + (S.name ? ' ' + S.name : '') + ' ! Touche la lettre', L('B'), '. Combien de pommes ?', N(7)]));
+$('pTest').addEventListener('click', testVoice);
 $('pLevels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const id = b.dataset.lv; S.lv[id] = Math.min(EX[id].levels.length, Math.max(1, lvOf(id) + +b.dataset.d)); save(); drawParents() });
 $('pReset').addEventListener('click', () => { if (!resetArm) { resetArm = true; $('pReset').className = 'btn danger sure'; $('pReset').textContent = 'Confirmer : tout effacer ?'; return }
   const keep = { name: S.name, set: S.set }; S = { ...def(), ...keep }; save(); drawParents() });
