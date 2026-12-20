@@ -48,14 +48,24 @@ function playUrl(url) {
 }
 const sound = id => REC[id] ? playUrl(REC[id]) : tts((PH[id] && PH[id].fb) || id);
 function stopSay() { sayTok++; try { TTS && TTS.cancel() } catch (e) {} if (curAudio) { try { curAudio.pause() } catch (e) {} curAudio = null } }
-async function say(parts) {
-  stopSay(); const tok = sayTok; await wait(60);
+async function say(parts) { stopSay(); const tok = sayTok; await wait(60); return speak(parts, tok) }
+async function speak(parts, tok) {
   for (const p of [].concat(parts || [])) {
     if (tok !== sayTok) return;
     if (typeof p === 'number') await wait(p);
     else if (typeof p === 'string') await tts(p);
     else if (p && p.p) await sound(p.p);
     else if (p && p.rec) await (REC[p.rec] ? playUrl(REC[p.rec]) : tts(p.fb));
+  }
+}
+/* consigne d'une question ; si la question a optSay, la voix nomme ensuite chaque image en l'éclairant */
+async function sayQ(q) {
+  if (!q.optSay) return say(q.say);
+  stopSay(); const tok = sayTok; await wait(60); await speak(q.say, tok);
+  for (let i = 0; i < q.optSay.length; i++) {
+    if (tok !== sayTok || !RUN || RUN.q !== q) return;
+    const b = document.querySelector('#stage .opt[data-i="' + i + '"]'); if (b) b.classList.add('lit');
+    await speak(q.optSay[i], tok); if (b) b.classList.remove('lit'); await wait(180);
   }
 }
 /* aides pour écrire les consignes */
@@ -129,14 +139,14 @@ function nextQ() {
   let q; for (let k = 0; k < 25; k++) { q = RUN.ex.gen(RUN.l); if (!RUN.seen.includes(q.key)) break }
   RUN.seen.push(q.key); RUN.q = q; RUN.miss = 0; RUN.lock = false;
   drawProg(); const st = $('stage'); st.innerHTML = '';
-  if (q.mount) { q.mount(st, API); RUN.sayP = say(q.say) }
+  if (q.mount) { q.mount(st, API); RUN.sayP = sayQ(q) }
   else renderPick(q, st);
 }
 function drawProg() { $('prog').innerHTML = Array.from({ length: RUN.n }, (_, i) => '<i class="' + (i < RUN.res.length ? (RUN.res[i] ? 'ok' : 'mid') : i === RUN.i ? 'cur' : '') + '"></i>').join('') }
 function renderPick(q, st) {
   st.innerHTML = (q.html != null ? '<div class="prompt ' + (q.pcls || '') + '" id="prompt">' + q.html + '</div>' : '') +
     '<div class="opts" style="--k:' + (q.k || Math.min(3, q.opts.length)) + '">' + q.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + o.html + '</button>').join('') + '</div>';
-  RUN.sayP = say(q.say);
+  RUN.sayP = sayQ(q);
   if (q.after) q.after(st, RUN.sayP);
 }
 /* bonne réponse : félicite, puis question suivante */
@@ -188,7 +198,7 @@ document.addEventListener('click', e => {
   const s = t.closest('[data-st]'); if (s) { say(STICKERS[+s.dataset.st][1]); return }
 });
 $('quit').addEventListener('click', () => { RUN = null; show('dom') });
-$('again').addEventListener('click', () => { if (RUN && RUN.q) say(RUN.q.say) });
+$('again').addEventListener('click', () => { if (RUN && RUN.q) sayQ(RUN.q) });
 $('doneAgain').addEventListener('click', () => { if (RUN) startEx(RUN.id) });
 $('albumBtn').addEventListener('click', () => { show('album'); say('Mon album') });
 $('parentBtn').addEventListener('click', () => show('gate'));

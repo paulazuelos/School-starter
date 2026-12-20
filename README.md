@@ -35,11 +35,27 @@ Les niveaux suivent les programmes de maternelle de 2025.
 | Le train des lettres | Lettre manquante de A à F, de A à J, tout l'alphabet, sans aide |
 | Grande et petite lettre | Voyelles, lettres faciles, toutes, b/d/p/q |
 
+### Sons
+L'ordre suit les recommandations : d'abord les syllabes, puis les voyelles, puis les consonnes qui se prolongent (f, v, s, z, ch, j, l, r, m, n), enfin p, b, t, d, k, g. La voix nomme chaque image en l'éclairant.
+
+| Exercice | Niveaux |
+|---|---|
+| Frappe les syllabes | Mots de 1-2, 3, puis 4 syllabes ; la voix redit le mot syllabe par syllabe |
+| Les rimes | Quel mot finit pareil ? 2, 3, puis 4 images |
+| Ça commence pareil | Même première syllabe, 2, 3, puis 4 images |
+| J'entends le son | a i o u ; é ou on an in ; f v s z ch j ; l r ; m n ; p b t d k g |
+| Où est le son ? | Au début ou à la fin, puis aussi au milieu |
+| La lettre qui chante | Voyelles ; f v s z j ; l r m n ; toutes |
+| Colle les sons | Deux syllabes, trois syllabes, puis deux sons (r… i → riz) |
+
 ### Mots
 | Exercice | Niveaux |
 |---|---|
 | Le mot et l'image | 10 mots, 30 mots, tous les mots, puis l'image vers le mot |
 | Les mots jumeaux | Retrouver le même mot parmi des mots qui se ressemblent |
+| Lis la syllabe | Reconnaître une syllabe écrite (MA, LI, RO…) parmi 2, 3, puis des syllabes proches |
+
+Le lexique (`js/data.js`) compte une centaine de mots illustrés par des emojis, chacun découpé en syllabes orales et en sons.
 
 ## Fichiers
 

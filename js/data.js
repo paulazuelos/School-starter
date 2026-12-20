@@ -34,7 +34,9 @@ const LEX_RAW = [
  ['BOUGIE','🕯️','b.ou|j.i',3],['ROBE','👗','r.o.b',2,'~'],['SAC','👜','s.a.k',2,'r'],['SKI','🎿','s.k.i',3,'r'],
  ['ROI','🤴','r.w.a',2],['JUDO','🥋','j.u|d.o',3,'r'],['VOLCAN','🌋','v.o.l|k.an',3],['PANTALON','👖','p.an|t.a|l.on',2],
  ['DÉ','🎲','d.é',3,'r'],['OS','🦴','o.s',3,'r'],['FÉE','🧚','f.é',3],['NOUNOURS','🧸','n.ou|n.ou.r.s',2],
- ['RADIO','📻','r.a|d.i|o',3,'r'],['TÉLÉ','📺','t.é|l.é',2,'r']
+ ['RADIO','📻','r.a|d.i|o',3,'r'],['TÉLÉ','📺','t.é|l.é',2,'r'],
+ ['HÉLICOPTÈRE','🚁','é|l.i|k.o.p|t.è.r',3],['ALLIGATOR','🐊','a|l.i|g.a|t.o.r',3],['ORDINATEUR','💻','o.r|d.i|n.a|t.eu.r',3],
+ ['LÉZARD','🦎','l.é|z.a.r',3],['DINOSAURE','🦕','d.i|n.o|z.o.r',3,'~']
 ];
 const LEX = LEX_RAW.map(([w, e, p, lv, o]) => {
   const syl = p.split('|').map(s => s.split('.'));
@@ -69,9 +71,9 @@ const LOW_LOOK = [['b','d','p','q'],['n','u','h'],['m','w','n'],['i','l','j'],['
 
 /* Objets à compter (pluriel pour les consignes) */
 const COUNT = [
- {e:'🍎',n:'pommes'},{e:'⭐',n:'étoiles'},{e:'🎈',n:'ballons'},{e:'🐟',n:'poissons'},{e:'🌸',n:'fleurs'},
- {e:'🚗',n:'voitures'},{e:'❤️',n:'cœurs'},{e:'🦋',n:'papillons'},{e:'🦆',n:'canards'},{e:'🍓',n:'fraises'},
- {e:'🐞',n:'coccinelles'},{e:'🧁',n:'gâteaux'}
+ {e:'🍎',n:'pommes',s:'une pomme'},{e:'⭐',n:'étoiles',s:'une étoile'},{e:'🎈',n:'ballons',s:'un ballon'},{e:'🐟',n:'poissons',s:'un poisson'},
+ {e:'🌸',n:'fleurs',s:'une fleur'},{e:'🚗',n:'voitures',s:'une voiture'},{e:'❤️',n:'cœurs',s:'un cœur'},{e:'🦋',n:'papillons',s:'un papillon'},
+ {e:'🦆',n:'canards',s:'un canard'},{e:'🍓',n:'fraises',s:'une fraise'},{e:'🐞',n:'coccinelles',s:'une coccinelle'},{e:'🧁',n:'gâteaux',s:'un gâteau'}
 ];
 
 /* Album d'autocollants : un nouvel autocollant à chaque série terminée */

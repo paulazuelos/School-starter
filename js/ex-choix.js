@@ -28,7 +28,7 @@ addEx({ id: 'combien', dom: 'nb', name: 'Combien ?', icon: '🍎', levels: ['De 
     const items = Array.from({ length: n }, () => '<button class="cnt emo" type="button">' + it.e + '</button>');
     const html = l < 5 ? '<div class="grid5">' + items.join('') + '</div>' : '<div class="scatter">' + place(n, 20).map(([x, y], i) => items[i].replace('<button', '<button style="left:' + x + '%;top:' + y + '%"')).join('') + '</div>';
     return { key: it.e + n, html, ans: n, opts: choices(n, range(1, Math.max(max, 4)), 3).map(v => ({ v, html: digit(v) + (l <= 2 ? '<span class="small">' + '•'.repeat(v) + '</span>' : '') })),
-      say: ['Combien y a-t-il de ' + it.n + ' ?', 300, 'Touche-les pour les compter.'], okSay: ['Il y a ' + N(n) + ' ' + it.n + '.'],
+      say: ['Combien y a-t-il de ' + it.n + ' ?', 300, 'Touche-les pour les compter.'], okSay: [n > 1 ? 'Il y a ' + N(n) + ' ' + it.n + '.' : 'Il y a ' + it.s + '.'],
       after(st) { let c = 0; st.querySelector('.prompt').addEventListener('click', e => { const b = e.target.closest('.cnt'); if (!b || b.classList.contains('on')) return; c++; b.dataset.n = c; b.classList.add('on'); beep(SND.tap); say(N(c)) }) } } } });
 
 /* ---------- A2 Coup d'œil ---------- */
