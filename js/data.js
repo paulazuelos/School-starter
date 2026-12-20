@@ -60,14 +60,15 @@ const PHON = [
  {id:'m',fb:'me',ex:'MAMAN',lettre:'M',g:5},{id:'n',fb:'ne',ex:'NEZ',lettre:'N',g:5},
  {id:'p',fb:'pe',ex:'PAPA',lettre:'P',g:6},{id:'b',fb:'be',ex:'BÉBÉ',lettre:'B',g:6},{id:'t',fb:'te',ex:'TÉLÉ',lettre:'T',g:6},
  {id:'d',fb:'de',ex:'DÉ',lettre:'D',g:6},{id:'k',fb:'que',ex:'CAFÉ',lettre:'K',g:6},{id:'g',fb:'gue',ex:'GÂTEAU',g:6},
- {id:'w',fb:'ou',ex:'KIWI'},{id:'y',fb:'ye',ex:'CRAYON'},{id:'è',fb:'ai',ex:'LAIT'},{id:'eu',fb:'eu',ex:'FEU'}
+ {id:'w',fb:'ou',ex:'KIWI'},{id:'y',fb:'ye',ex:'CRAYON'},{id:'è',fb:'ai',ex:'LAIT'},{id:'eu',fb:'euh',ex:'FEU'}
 ];
 const PH = Object.fromEntries(PHON.map(p => [p.id, p]));
 
-/* Noms des lettres, écrits comme dans le dictionnaire (« elle », « emme », « effe »…) :
+/* Noms des lettres, écrits comme dans le dictionnaire (« elle », « emme », « effe »…) ; E s'écrit « euh »,
+   car « eu » (participe de avoir) se lit « u ».
    la voix du téléphone lit ces mots d'un trait, alors qu'elle épelle des graphies inventées comme « èle ». */
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const LNAME = {A:'a',B:'bé',C:'cé',D:'dé',E:'eu',F:'effe',G:'gé',H:'hache',I:'i',J:'ji',K:'ka',L:'elle',M:'emme',N:'enne',O:'oh',P:'pé',Q:'ku',R:'erre',S:'esse',T:'té',U:'u',V:'vé',W:'double vé',X:'ixe',Y:'i grec',Z:'zède',
+const LNAME = {A:'a',B:'bé',C:'cé',D:'dé',E:'euh',F:'effe',G:'gé',H:'hache',I:'i',J:'ji',K:'ka',L:'elle',M:'emme',N:'enne',O:'oh',P:'pé',Q:'ku',R:'erre',S:'esse',T:'té',U:'u',V:'vé',W:'double vé',X:'ixe',Y:'i grec',Z:'zède',
   'É':'e accent aigu','È':'e accent grave','Ê':'e accent circonflexe','-':'tiret'};
 const LOOKALIKE = [['E','F'],['M','N'],['O','Q','C','G'],['P','R','B'],['V','W','Y'],['I','L','T'],['K','X'],['U','V'],['H','N']];
 const LOW_LOOK = [['b','d','p','q'],['n','u','h'],['m','w','n'],['i','l','j'],['a','o','e']];

@@ -4,7 +4,7 @@
 /* Écrit une syllabe orale avec l'orthographe française la plus courante, pour que la voix du téléphone la lise
    comme un mot (ex. ['k','a'] -> « ca », ['m','è'] -> « mai », ['p','w','a'] -> « poi ») et ne l'épelle pas. */
 const SOFT = new Set(['i', 'é', 'è', 'e', 'eu', 'in']);
-const ALONE = { a: 'ah', o: 'oh', é: 'et', è: 'ai', i: 'i', u: 'u', ou: 'où', on: 'on', an: 'an', in: 'hein', eu: 'eux' };
+const ALONE = { a: 'ah', o: 'oh', é: 'et', è: 'ai', i: 'i', u: 'u', ou: 'où', on: 'on', an: 'an', in: 'hein', eu: 'euh' };
 function sylText(s) {
   if (s.length === 1 && ALONE[s[0]]) return ALONE[s[0]];
   let t = '';
