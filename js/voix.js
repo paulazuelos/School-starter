@@ -13,7 +13,7 @@ const VOICE_ITEMS = [
       ['l', 'lllll', 'lune'], ['r', 'rrrrr', 'rat'], ['m', 'mmmmm', 'maman'], ['n', 'nnnnn', 'nez']].map(([id, s, ex]) => ({ id, file: id, grp: 'Consonnes qui se prolongent', say: s, tip: 'Comme au début de « ' + ex + ' ». ' + LONG, max: 2200 })),
   ...[['p', 'papa'], ['b', 'bébé'], ['t', 'télé'], ['d', 'dé'], ['k', 'café'], ['g', 'gâteau']].map(([id, ex]) => ({ id, file: id, grp: 'Consonnes courtes', say: id === 'k' ? 'k' : id, tip: 'Comme au début de « ' + ex + ' ». ' + SHORT, max: 1600 })),
   ...[['bravo1', 'Bravo !'], ['bravo2', 'Super, tu as trouvé !'], ['bravo3', 'Génial !'], ['encore1', 'Essaie encore.'], ['encore2', 'Presque ! Essaie encore.']]
-    .map(([id, s]) => ({ id, file: id, grp: 'Encouragements', say: s, tip: 'Avec le ton que tu prends avec elle.', max: 3000 }))
+    .map(([id, s]) => ({ id, file: id, grp: 'Encouragements (facultatif)', opt: true, say: s, tip: 'Facultatif : sinon, la voix du téléphone félicite avec des phrases variées.', max: 3000 }))
 ];
 const VITEM = Object.fromEntries(VOICE_ITEMS.map(x => [x.id, x]));
 const ALIAS = { w: 'ou' };   // le son de W dans KIWI se joue avec « ou »
@@ -87,9 +87,9 @@ let noteTxt = '', clearArm = false;
 const studioNote = t => { noteTxt = t; const n = $('vNote'); if (n) n.textContent = t };
 function drawStudio() {
   const box = $('parExtra'); if (!box) return;
-  const nLocal = VOICE_ITEMS.filter(x => LOCAL[x.id]).length, nAny = VOICE_ITEMS.filter(x => REC[x.id]).length, groups = [...new Set(VOICE_ITEMS.map(x => x.grp))];
+  const SND_ITEMS = VOICE_ITEMS.filter(x => !x.opt), nLocal = VOICE_ITEMS.filter(x => LOCAL[x.id]).length, nAny = SND_ITEMS.filter(x => REC[x.id]).length, nOpt = VOICE_ITEMS.filter(x => x.opt && REC[x.id]).length, groups = [...new Set(VOICE_ITEMS.map(x => x.grp))];
   box.innerHTML = '<div class="card studio"><h3>Ma voix</h3><p class="note" style="margin-top:0">Enregistre les sons que la voix du téléphone prononce mal. Ils remplacent aussitôt la voix de synthèse sur ce téléphone. ' +
-    nAny + ' sur ' + VOICE_ITEMS.length + ' sons ont ta voix (' + nLocal + ' enregistrés sur ce téléphone).</p>' +
+    nAny + ' sur ' + SND_ITEMS.length + ' sons ont ta voix' + (nOpt ? ', et ' + nOpt + ' encouragement' + (nOpt > 1 ? 's' : '') : '') + ' (' + nLocal + ' enregistrés sur ce téléphone). Les encouragements sont facultatifs : sans eux, c’est la voix du téléphone qui félicite.</p>' +
     groups.map(g => '<h4>' + esc(g) + '</h4>' + VOICE_ITEMS.filter(x => x.grp === g).map(x => { const on = RECST && RECST.id === x.id, has = !!REC[x.id], here = !!LOCAL[x.id];
       return '<div class="vrow"><div><b>' + esc(x.say) + '</b><small>' + esc(x.tip) + (has ? ' · ' + (here ? 'enregistré sur ce téléphone' : 'livré avec l’appli') : '') + '</small></div>' +
         '<button class="vb rec' + (on ? ' on' : '') + '" data-rec="' + esc(x.id) + '" aria-label="' + (on ? 'Arrêter' : 'Enregistrer') + '">' + (on ? '■' : '●') + '</button>' +

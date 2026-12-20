@@ -75,7 +75,8 @@ le chemin ; le trait se colore à mesure qu'il le suit. Un trait abandonné en r
 
 - Les consignes, les mots et les syllabes sont lus par la **voix française du téléphone** (synthèse vocale d'Android, qui marche hors ligne
   quand la voix française est installée). L'espace parents permet de choisir la voix et la vitesse.
-- Les **sons isolés** (« fffff », « p »…) et les encouragements peuvent être **enregistrés avec la voix du parent**, dans l'espace parents,
+- Les **sons isolés** (« fffff », « p »…) sont **enregistrés avec la voix du parent** (25 sons livrés dans `audio/`) ; les encouragements
+  restent dits par la voix du téléphone, et peuvent en option être enregistrés aussi. Le tout se fait dans l'espace parents,
   section *Ma voix* : ils servent aussitôt sur le téléphone, et s'exportent en .zip pour être ajoutés au dossier `audio/`.
   Voir [RECORDINGS.md](RECORDINGS.md).
 

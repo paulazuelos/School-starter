@@ -2,7 +2,8 @@
 
 La voix de synthèse du téléphone lit très bien les consignes, les mots et les syllabes, mais elle prononce mal les sons isolés
 (« fffff », « sssss », « p »). Ce sont pourtant eux que l'enfant doit entendre dans les exercices de sons.
-On les remplace par ta voix : **30 enregistrements très courts, environ 10 minutes en tout.**
+On les remplace par ta voix : **25 sons très courts, environ 10 minutes en tout.**
+Les encouragements (« Bravo ! », « Essaie encore. ») sont dits par la voix du téléphone ; les enregistrer est facultatif.
 
 ## Comment faire
 
@@ -22,7 +23,8 @@ On les remplace par ta voix : **30 enregistrements très courts, environ 10 minu
 - **Voyelles et consonnes qui se prolongent** : tiens le son environ une seconde, sans voyelle derrière
   (« fffff » et pas « feu »).
 - **Consonnes courtes** (p, b, t, d, k, g) : le plus bref possible, presque sans voix (« p » et pas « peu »).
-- **Encouragements** : avec le ton que tu prends avec ta fille.
+- **Encouragements (facultatif)** : avec le ton que tu prends avec ta fille. Enregistrés, ils remplacent la voix du téléphone
+  pour les félicitations ; sans eux, la voix du téléphone félicite avec des phrases variées (et parfois le prénom).
 
 ## La liste
 
@@ -53,7 +55,7 @@ On les remplace par ta voix : **30 enregistrements très courts, environ 10 minu
 | | d | dé |
 | | k | café |
 | | g | gâteau |
-| Encouragements | Bravo ! | |
+| Encouragements (facultatif) | Bravo ! | |
 | | Super, tu as trouvé ! | |
 | | Génial ! | |
 | | Essaie encore. | |
