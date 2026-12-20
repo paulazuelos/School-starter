@@ -1,0 +1,51 @@
+# Petite école
+
+Petits jeux pour les enfants de 4 à 6 ans (moyenne et grande section), utilisables seuls et sans connexion :
+compter, reconnaître les lettres capitales, entendre les sons, lire et écrire ses premiers mots.
+
+Construit sur la base de [Maths en étoiles](https://github.com/paulazuelos/maths-etoiles).
+
+## Principes
+
+- **Pas besoin de savoir lire** : chaque consigne est dite à voix haute (voix française du téléphone), avec un bouton pour la réécouter.
+- **Pas d'échec** : on réessaie jusqu'à trouver ; après deux erreurs, la bonne réponse est montrée.
+- **Niveaux par exercice** : un niveau monte quand l'enfant réussit 4 questions sur 5 du premier coup.
+- **Récompenses** : des étoiles et un autocollant d'animal à chaque série, à collectionner dans l'album.
+- **Espace parents** protégé par un calcul : prénom, durée maximale d'une séance, voix, niveaux.
+- **Hors ligne** : l'appli s'installe sur l'écran d'accueil et garde ses fichiers en mémoire.
+
+## Exercices
+
+Les niveaux suivent les programmes de maternelle de 2025.
+
+### Nombres
+| Exercice | Niveaux |
+|---|---|
+| Combien ? | 1 à 3, 1 à 5, 1 à 6, 1 à 10 rangés, 1 à 10 en désordre (on touche chaque objet pour compter) |
+| Coup d'œil | Dé 1 à 3, dé 1 à 6, doigts 1 à 5, doigts 1 à 10, points en désordre |
+| Les paires | Points/chiffres, doigts/chiffres, points/doigts, dé/chiffres, chiffres/doigts |
+| Plus ou moins | Le plus, le moins, autant, le plus grand nombre |
+| Le chemin des nombres | Nombre caché jusqu'à 5, 10, 20, 30 ; juste avant, juste après |
+
+### Lettres
+| Exercice | Niveaux |
+|---|---|
+| Trouve la lettre | Lettres du prénom, voyelles, tout l'alphabet, lettres qui se ressemblent |
+| Lettres jumelles | Lettres différentes, puis qui se ressemblent (E/F, M/N, O/Q…) |
+| Le train des lettres | Lettre manquante de A à F, de A à J, tout l'alphabet, sans aide |
+| Grande et petite lettre | Voyelles, lettres faciles, toutes, b/d/p/q |
+
+### Mots
+| Exercice | Niveaux |
+|---|---|
+| Le mot et l'image | 10 mots, 30 mots, tous les mots, puis l'image vers le mot |
+| Les mots jumeaux | Retrouver le même mot parmi des mots qui se ressemblent |
+
+## Fichiers
+
+- `index.html` : écrans et styles
+- `js/data.js` : lexique illustré (emoji, syllabes, phonèmes), noms des lettres, autocollants
+- `js/core.js` : sauvegarde, voix, moteur de séries, récompenses, espace parents
+- `js/ex-*.js` : exercices, par lot
+- `sw.js` : mode hors ligne. **Changer `VERSION` à chaque modification.**
+- `fonts/` : Fredoka et Andika (police conçue pour l'apprentissage de la lecture), licence SIL Open Font License

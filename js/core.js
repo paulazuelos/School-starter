@@ -1,0 +1,227 @@
+/* Cœur de Petite école : sauvegarde, voix, sons, écrans, moteur de séries, récompenses, espace parents. */
+
+/* ---------- utilitaires ---------- */
+const $ = id => document.getElementById(id);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const emo = (e, cls = '') => '<span class="emo ' + cls + '">' + e + '</span>';
+/* tire k valeurs distinctes dont « ans », mélangées */
+const choices = (ans, pool, k) => { const o = shuffle(pool.filter(v => v !== ans)).slice(0, k - 1); return shuffle([ans, ...o]) };
+
+/* ---------- sauvegarde ---------- */
+const KEY = 'petite-ecole-v1';
+const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, updated: 0,
+  set: { n: 5, max: 0, voice: '', rate: 0.9 } });
+let S = def();
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...def(), ...o, set: { ...def().set, ...(o.set || {}) } } } catch (e) {}
+const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
+const sessionStart = Date.now();
+
+/* ---------- voix ----------
+   say([...]) enchaîne des morceaux : texte lu par la voix du téléphone, {p:'f'} pour un son
+   (voix enregistrée du parent si elle existe, sinon approximation), un nombre = pause en ms. */
+const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+const REC = {};            // id de son -> URL d'un enregistrement (rempli par la voix du parent)
+let VOICE = null, sayTok = 0, curAudio = null;
+function frVoices() { try { return TTS ? TTS.getVoices().filter(v => /^fr/i.test(v.lang)) : [] } catch (e) { return [] } }
+function pickVoice() { const vs = frVoices(); VOICE = vs.find(v => v.name === S.set.voice) || vs.find(v => /fr[-_]FR/i.test(v.lang) && v.localService) || vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs[0] || null }
+if (TTS) { pickVoice(); TTS.onvoiceschanged = () => { pickVoice(); if (!$('parents').hidden) fillVoices() } }
+function tts(text) {
+  return new Promise(res => {
+    if (!TTS || !text) return res();
+    let done = false; const fin = () => { if (!done) { done = true; res() } };
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (VOICE) u.voice = VOICE; u.rate = S.set.rate || 0.9; u.pitch = 1.05;
+      u.onend = fin; u.onerror = fin; TTS.speak(u);
+      setTimeout(fin, 1200 + text.length * 110 / (S.set.rate || 0.9));
+    } catch (e) { fin() }
+  });
+}
+function playUrl(url) {
+  return new Promise(res => {
+    let done = false; const fin = () => { if (!done) { done = true; res() } };
+    try { const a = new Audio(url); curAudio = a; a.onended = fin; a.onerror = fin; a.play().catch(fin); setTimeout(fin, 5000) } catch (e) { fin() }
+  });
+}
+const sound = id => REC[id] ? playUrl(REC[id]) : tts((PH[id] && PH[id].fb) || id);
+function stopSay() { sayTok++; try { TTS && TTS.cancel() } catch (e) {} if (curAudio) { try { curAudio.pause() } catch (e) {} curAudio = null } }
+async function say(parts) {
+  stopSay(); const tok = sayTok; await wait(60);
+  for (const p of [].concat(parts || [])) {
+    if (tok !== sayTok) return;
+    if (typeof p === 'number') await wait(p);
+    else if (typeof p === 'string') await tts(p);
+    else if (p && p.p) await sound(p.p);
+    else if (p && p.rec) await (REC[p.rec] ? playUrl(REC[p.rec]) : tts(p.fb));
+  }
+}
+/* aides pour écrire les consignes */
+const N = n => NUMW[n] || String(n);
+const L = l => LNAME[l] || l;
+const W = w => w.toLowerCase();
+const ph = id => ({ p: id });
+
+/* ---------- petits bruits ---------- */
+let AC = null;
+function beep(notes) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime;
+  for (const [f, d] of notes) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); t += d * .7 } } catch (e) {} }
+const SND = { ok: [[660, .12], [990, .22]], ko: [[260, .22]], tap: [[540, .05]], win: [[523, .14], [659, .14], [784, .14], [1047, .4]] };
+
+/* ---------- mascotte et confettis ---------- */
+const bug = () => $('bugTpl').innerHTML;
+function happy() { for (const b of document.querySelectorAll('section:not([hidden]) .bug')) { b.classList.remove('happy'); void b.getBoundingClientRect(); b.classList.add('happy') } }
+function confetti() { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const c = $('conf'), cols = ['#ff5a4e', '#ff9f1c', '#2ec4b6', '#9b5de5', '#f15bb5', '#19b37d'];
+  c.innerHTML = Array.from({ length: 50 }, () => '<i style="left:' + R(0, 100) + '%;background:' + pick(cols) + ';animation-duration:' + (1.6 + Math.random() * 1.6).toFixed(2) + 's;animation-delay:' + (Math.random() * .5).toFixed(2) + 's"></i>').join(''); setTimeout(() => c.innerHTML = '', 3800) }
+
+/* ---------- domaines et exercices ---------- */
+const DOMAINS = [
+  { id: 'nb', name: 'Nombres', e: '🔢', c: 'var(--nb)', say: 'Les nombres' },
+  { id: 'le', name: 'Lettres', e: '🔤', c: 'var(--le)', say: 'Les lettres' },
+  { id: 'so', name: 'Sons', e: '👂', c: 'var(--so)', say: 'Les sons' },
+  { id: 'mo', name: 'Mots', e: '📖', c: 'var(--mo)', say: 'Les mots' }
+];
+const EX = {};
+const addEx = d => { EX[d.id] = d };
+const lvOf = id => Math.min(EX[id].levels.length, Math.max(1, S.lv[id] || 1));
+
+/* ---------- écrans ---------- */
+let scr = 'home', curDom = 'nb';
+function show(id) {
+  scr = id; if (id !== 'play') stopSay();
+  for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
+  ({ home: drawHome, dom: drawDom, album: drawAlbum, parents: drawParents, gate: drawGate }[id] || (() => {}))();
+  window.scrollTo(0, 0);
+}
+function drawHome() {
+  $('homeBug').innerHTML = bug();
+  $('hi').textContent = S.name ? 'Bonjour ' + S.name + ' !' : 'Bonjour !';
+  $('nStars').textContent = S.stars; $('nStick').textContent = S.stickers.length;
+  $('doms').innerHTML = DOMAINS.filter(d => Object.values(EX).some(x => x.dom === d.id)).map(d => '<button class="dom" data-dom="' + d.id + '" style="background:' + d.c + '">' + emo(d.e) + '<b>' + d.name + '</b></button>').join('');
+}
+function drawDom() {
+  const d = DOMAINS.find(x => x.id === curDom);
+  $('domTitle').textContent = d.name;
+  $('tiles').innerHTML = Object.values(EX).filter(x => x.dom === curDom).map(x => { const l = lvOf(x.id), m = x.levels.length;
+    return '<button class="tile" data-ex="' + x.id + '" style="--c:' + d.c + '">' + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b><span class="dots">' + Array.from({ length: m }, (_, i) => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</span></button>' }).join('');
+}
+function drawAlbum() {
+  $('albN').textContent = S.stickers.length + ' / ' + STICKERS.length;
+  $('albumGrid').innerHTML = STICKERS.map((s, i) => S.stickers.includes(i) ? '<button class="emo" data-st="' + i + '" aria-label="' + esc(s[1]) + '">' + s[0] + '</button>' : '<button class="off" disabled>?</button>').join('');
+}
+
+/* ---------- moteur de séries ---------- */
+let RUN = null;
+const BRAVO = ['Bravo !', 'Super !', 'Génial !', 'Très bien !', 'Excellent !', 'Tu as trouvé !'];
+const ENCORE = ['Essaie encore.', 'Presque ! Essaie encore.', 'Regarde bien, et essaie encore.'];
+const bravo = () => ({ rec: 'bravo' + R(1, 3), fb: Math.random() < .25 && S.name ? 'Bravo ' + S.name + ' !' : pick(BRAVO) });
+const encore = () => ({ rec: 'encore' + R(1, 2), fb: pick(ENCORE) });
+
+function startEx(id) {
+  RUN = { id, ex: EX[id], l: lvOf(id), n: S.set.n || 5, i: 0, good: 0, res: [], seen: [] };
+  show('play'); nextQ();
+}
+function nextQ() {
+  if (!RUN) return;
+  if (RUN.i >= RUN.n) return finishRun();
+  let q; for (let k = 0; k < 25; k++) { q = RUN.ex.gen(RUN.l); if (!RUN.seen.includes(q.key)) break }
+  RUN.seen.push(q.key); RUN.q = q; RUN.miss = 0; RUN.lock = false;
+  drawProg(); const st = $('stage'); st.innerHTML = '';
+  if (q.mount) { q.mount(st, API); RUN.sayP = say(q.say) }
+  else renderPick(q, st);
+}
+function drawProg() { $('prog').innerHTML = Array.from({ length: RUN.n }, (_, i) => '<i class="' + (i < RUN.res.length ? (RUN.res[i] ? 'ok' : 'mid') : i === RUN.i ? 'cur' : '') + '"></i>').join('') }
+function renderPick(q, st) {
+  st.innerHTML = (q.html != null ? '<div class="prompt ' + (q.pcls || '') + '" id="prompt">' + q.html + '</div>' : '') +
+    '<div class="opts" style="--k:' + (q.k || Math.min(3, q.opts.length)) + '">' + q.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + o.html + '</button>').join('') + '</div>';
+  RUN.sayP = say(q.say);
+  if (q.after) q.after(st, RUN.sayP);
+}
+/* bonne réponse : félicite, puis question suivante */
+async function good(extra) {
+  if (RUN.lock) return; RUN.lock = true;
+  RUN.res.push(RUN.miss === 0); if (RUN.miss === 0) RUN.good++;
+  RUN.i++; drawProg(); beep(SND.ok); happy(); const pr = $('prompt'); if (pr) pr.classList.remove('hid');
+  const tok = RUN;
+  await say([bravo(), ...(extra || [])]);
+  await wait(250);
+  if (RUN === tok && scr === 'play') nextQ();
+}
+/* mauvaise réponse : on encourage à réessayer, et on aide après deux erreurs */
+function miss() { RUN.miss++; beep(SND.ko); say([encore()]); return RUN.miss }
+const API = { ok: extra => good(extra), no: () => miss(), say: p => say(p) };
+
+$('stage').addEventListener('click', e => {
+  if (!RUN || RUN.lock || RUN.q.mount) return;
+  const b = e.target.closest('.opt'); if (!b || b.classList.contains('bad')) return;
+  const q = RUN.q, o = q.opts[+b.dataset.i];
+  if (o.v === q.ans) { b.classList.add('good'); good(q.okSay) }
+  else { b.classList.add('bad'); if (miss() >= 2) { const i = q.opts.findIndex(x => x.v === q.ans); const g = $('stage').querySelector('.opt[data-i="' + i + '"]'); g && g.classList.add('hint') } }
+});
+
+function finishRun() {
+  const r = RUN, max = r.ex.levels.length, st = S.st[r.id] || (S.st[r.id] = { ok: 0, tot: 0, series: 0 });
+  st.ok += r.good; st.tot += r.n; st.series++;
+  S.series++; S.stars += r.good + (r.good === r.n ? 2 : 0);
+  const up = r.good >= Math.ceil(r.n * .8) && r.l < max && lvOf(r.id) === r.l; if (up) S.lv[r.id] = r.l + 1;
+  const free = STICKERS.map((_, i) => i).filter(i => !S.stickers.includes(i)); const sk = free.length ? pick(free) : pick(STICKERS.map((_, i) => i));
+  const isNew = !S.stickers.includes(sk); if (isNew) S.stickers.push(sk);
+  save();
+  show('done'); $('doneBug').innerHTML = bug();
+  $('doneTitle').textContent = S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !';
+  $('doneStars').innerHTML = r.res.map(ok => emo('⭐', ok ? '' : 'off')).join('');
+  $('doneLv').hidden = !up;
+  $('doneSticker').textContent = STICKERS[sk][0]; $('doneStickName').textContent = (isNew ? 'Nouvel autocollant : ' : 'Encore ') + STICKERS[sk][1];
+  beep(SND.win); confetti(); happy();
+  say([S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !', ...(up ? ['Tu passes au niveau suivant !'] : []), (isNew ? 'Tu gagnes un nouvel autocollant : ' : 'Tu gagnes encore ') + STICKERS[sk][1] + ' !']);
+  if (S.set.max && Date.now() - sessionStart > S.set.max * 60000) setTimeout(() => { if (scr === 'done') { show('pause'); $('pauseBug').innerHTML = bug(); say(['C’est l’heure de la pause ! On rejoue plus tard ?']) } }, 4500);
+}
+
+/* ---------- navigation ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-home]')) { RUN = null; show('home'); return }
+  const d = t.closest('[data-dom]'); if (d) { curDom = d.dataset.dom; beep(SND.tap); show('dom'); say(DOMAINS.find(x => x.id === curDom).say); return }
+  const x = t.closest('[data-ex]'); if (x) { beep(SND.tap); startEx(x.dataset.ex); return }
+  const s = t.closest('[data-st]'); if (s) { say(STICKERS[+s.dataset.st][1]); return }
+});
+$('quit').addEventListener('click', () => { RUN = null; show('dom') });
+$('again').addEventListener('click', () => { if (RUN && RUN.q) say(RUN.q.say) });
+$('doneAgain').addEventListener('click', () => { if (RUN) startEx(RUN.id) });
+$('albumBtn').addEventListener('click', () => { show('album'); say('Mon album') });
+$('parentBtn').addEventListener('click', () => show('gate'));
+$('pauseParent').addEventListener('click', () => show('gate'));
+
+/* ---------- porte des parents : un calcul d'adulte ---------- */
+let GATE = null;
+function drawGate() { const a = R(6, 9), b = R(6, 9); GATE = { r: a + b, v: '' }; $('gateQ').textContent = a + ' + ' + b + ' = ?'; $('gateA').textContent = '';
+  $('gatePad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-g="' + n + '">' + n + '</button>').join('') + '<button data-g="del">⌫</button><button data-g="0">0</button><button data-g="ok" class="okk">OK</button>' }
+$('gatePad').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !GATE) return; const g = b.dataset.g;
+  if (g === 'del') GATE.v = GATE.v.slice(0, -1); else if (g === 'ok') { if (+GATE.v === GATE.r) show('parents'); else drawGate(); return } else if (GATE.v.length < 3) GATE.v += g;
+  $('gateA').textContent = GATE.v });
+
+/* ---------- espace parents ---------- */
+let resetArm = false;
+function fillVoices() { const vs = frVoices(), sel = $('pVoice');
+  sel.innerHTML = '<option value="">Voix française par défaut</option>' + vs.map(v => '<option value="' + esc(v.name) + '">' + esc(v.name + ' (' + v.lang + ')' + (v.localService ? '' : ' · en ligne')) + '</option>').join('');
+  sel.value = S.set.voice || '';
+  $('pVoiceNote').textContent = !TTS ? 'Ce navigateur ne sait pas parler : les consignes ne seront pas lues.' : vs.length ? vs.length + ' voix française' + (vs.length > 1 ? 's' : '') + ' disponible' + (vs.length > 1 ? 's' : '') + '. Choisis-en une marquée sans « en ligne » pour jouer sans connexion.' : 'Aucune voix française trouvée : installe-la dans les réglages Android (Synthèse vocale).' }
+function drawParents() {
+  $('pName').value = S.name; $('pN').value = String(S.set.n); $('pMax').value = String(S.set.max); $('pRate').value = String(S.set.rate);
+  fillVoices(); resetArm = false; $('pReset').className = 'btn danger'; $('pReset').textContent = 'Effacer la progression';
+  $('pLevels').innerHTML = DOMAINS.map(d => Object.values(EX).filter(x => x.dom === d.id).map(x => { const s = S.st[x.id] || { ok: 0, tot: 0 };
+    return '<div class="lvrow"><div><b>' + esc(x.name) + '</b><small>' + esc(x.levels[lvOf(x.id) - 1]) + (s.tot ? ' · ' + s.ok + ' réussies sur ' + s.tot : '') + '</small></div><button data-lv="' + x.id + '" data-d="-1" aria-label="Baisser">−</button><output>' + lvOf(x.id) + '</output><button data-lv="' + x.id + '" data-d="1" aria-label="Monter">+</button></div>' }).join('')).join('');
+  for (const f of PARENT_HOOKS) f();
+}
+const PARENT_HOOKS = [];
+$('pName').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 16); save() });
+$('pN').addEventListener('change', e => { S.set.n = +e.target.value; save() });
+$('pMax').addEventListener('change', e => { S.set.max = +e.target.value; save() });
+$('pRate').addEventListener('change', e => { S.set.rate = +e.target.value; save() });
+$('pVoice').addEventListener('change', e => { S.set.voice = e.target.value; pickVoice(); save() });
+$('pTest').addEventListener('click', () => say(['Bonjour' + (S.name ? ' ' + S.name : '') + ' ! Touche la lettre', L('B'), '. Combien de pommes ?', N(7)]));
+$('pLevels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const id = b.dataset.lv; S.lv[id] = Math.min(EX[id].levels.length, Math.max(1, lvOf(id) + +b.dataset.d)); save(); drawParents() });
+$('pReset').addEventListener('click', () => { if (!resetArm) { resetArm = true; $('pReset').className = 'btn danger sure'; $('pReset').textContent = 'Confirmer : tout effacer ?'; return }
+  const keep = { name: S.name, set: S.set }; S = { ...def(), ...keep }; save(); drawParents() });
