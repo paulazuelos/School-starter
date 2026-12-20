@@ -30,6 +30,7 @@ Les niveaux suivent les programmes de maternelle de 2025.
 | Cache-cache | « 5 coccinelles en tout, combien sous la feuille ? » jusqu'à 5, 7, 10 |
 | La boîte magique | On met des bonbons dans une boîte, on en ajoute ou on en enlève : combien dedans ? |
 | Les suites de motifs | AB, AAB/ABB, ABC, motifs plus longs, image manquante au milieu |
+| Trace les chiffres | Au doigt, dans le sens appris à l'école : 1 à 5, 6 à 9 et 0, tous |
 
 ### Lettres
 | Exercice | Niveaux |
@@ -38,6 +39,7 @@ Les niveaux suivent les programmes de maternelle de 2025.
 | Lettres jumelles | Lettres différentes, puis qui se ressemblent (E/F, M/N, O/Q…) |
 | Le train des lettres | Lettre manquante de A à F, de A à J, tout l'alphabet, sans aide |
 | Grande et petite lettre | Voyelles, lettres faciles, toutes, b/d/p/q |
+| Trace les lettres | Au doigt : lignes droites (I L T E F H), obliques (A V N M K X Z Y W), courbes (O C D P B R G J Q S U), toutes |
 | Mon prénom | Lettres mobiles : avec le modèle, modèle qui se cache, sans modèle |
 
 ### Sons
@@ -63,6 +65,11 @@ L'ordre suit les recommandations : d'abord les syllabes, puis les voyelles, puis
 | Lis la syllabe | Reconnaître une syllabe écrite (MA, LI, RO…) parmi 2, 3, puis des syllabes proches |
 
 Le lexique (`js/data.js`) compte une centaine de mots illustrés par des emojis, chacun découpé en syllabes orales et en sons.
+
+### Tracer au doigt
+Chaque lettre et chaque chiffre est décrit dans `js/ex-trace.js` comme une suite de traits, dans l'ordre et le sens appris à l'école
+(le O part du haut et tourne vers la gauche, le E commence par le trait vertical…). L'enfant part du point vert ; une bille lui montre
+le chemin ; le trait se colore à mesure qu'il le suit. Un trait abandonné en route est à refaire.
 
 ## Fichiers
 
