@@ -23,8 +23,9 @@ Les encouragements (« Bravo ! », « Essaie encore. ») sont dits par la voix d
 - **Voyelles et consonnes qui se prolongent** : tiens le son environ une seconde, sans voyelle derrière
   (« fffff » et pas « feu »).
 - **Consonnes courtes** (p, b, t, d, k, g) : le plus bref possible, presque sans voix (« p » et pas « peu »).
-- **Encouragements (facultatif)** : avec le ton que tu prends avec ta fille. Enregistrés, ils remplacent la voix du téléphone
-  pour les félicitations ; sans eux, la voix du téléphone félicite avec des phrases variées (et parfois le prénom).
+- **Encouragements (facultatif)** : avec le ton que tu prends avec ta fille. Ils ne servent que si l'interrupteur
+  « Utiliser mes encouragements enregistrés » est activé dans le studio (il s'active tout seul quand on en enregistre un) ;
+  sinon, la voix du téléphone félicite avec des phrases variées (et parfois le prénom).
 
 ## La liste
 

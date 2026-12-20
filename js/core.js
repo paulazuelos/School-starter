@@ -14,7 +14,7 @@ const choices = (ans, pool, k) => { const o = shuffle(pool.filter(v => v !== ans
 /* ---------- sauvegarde ---------- */
 const KEY = 'petite-ecole-v1';
 const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, updated: 0,
-  set: { n: 5, max: 0, voice: '', rate: 0.9 } });
+  set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false } });
 let S = def();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...def(), ...o, set: { ...def().set, ...(o.set || {}) } } } catch (e) {}
 const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };

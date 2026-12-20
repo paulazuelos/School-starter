@@ -30,11 +30,15 @@ const VDB = {
   del(k) { return this.open().then(() => new Promise(res => { const r = this.store('readwrite').delete(k); r.onsuccess = r.onerror = () => res() })) }
 };
 let LOCAL = {}, SHIPPED = {}, URLS = {};
+/* Les encouragements enregistrés (facultatifs) ne servent que si le parent l'a choisi dans le studio :
+   par défaut, c'est la voix du téléphone qui félicite, même si d'anciens encouragements restent sur le téléphone. */
+const urlOf = id => (LOCAL[id] && URLS[id] && URLS[id].url) || (SHIPPED[id] ? 'audio/' + SHIPPED[id] : '');
 function refreshREC() {
   for (const id of Object.keys(REC)) delete REC[id];
   for (const it of VOICE_ITEMS) {
-    if (LOCAL[it.id]) { if (!URLS[it.id] || URLS[it.id].blob !== LOCAL[it.id].blob) { if (URLS[it.id]) URL.revokeObjectURL(URLS[it.id].url); URLS[it.id] = { blob: LOCAL[it.id].blob, url: URL.createObjectURL(LOCAL[it.id].blob) } } REC[it.id] = URLS[it.id].url }
-    else if (SHIPPED[it.id]) REC[it.id] = 'audio/' + SHIPPED[it.id];
+    if (LOCAL[it.id] && (!URLS[it.id] || URLS[it.id].blob !== LOCAL[it.id].blob)) { if (URLS[it.id]) URL.revokeObjectURL(URLS[it.id].url); URLS[it.id] = { blob: LOCAL[it.id].blob, url: URL.createObjectURL(LOCAL[it.id].blob) } }
+    if (it.opt && !S.set.cheers) continue;
+    const u = urlOf(it.id); if (u) REC[it.id] = u;
   }
   for (const [a, b] of Object.entries(ALIAS)) if (REC[b]) REC[a] = REC[b];
 }
@@ -59,7 +63,7 @@ async function record(id) {
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data) };
   mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); clearTimeout(RECST && RECST.to); RECST = null;
     const blob = new Blob(chunks, { type: (mr.mimeType || mime || 'audio/webm').split(';')[0] });
-    if (blob.size > 800) { LOCAL[id] = { blob, type: blob.type, date: Date.now() }; try { await VDB.put(id, LOCAL[id]) } catch (e) { studioNote('Impossible de garder cet enregistrement sur le téléphone.') } refreshREC(); drawStudio(); playUrl(REC[id]) }
+    if (blob.size > 800) { LOCAL[id] = { blob, type: blob.type, date: Date.now() }; if (VITEM[id].opt && !S.set.cheers) { S.set.cheers = true; save() } try { await VDB.put(id, LOCAL[id]) } catch (e) { studioNote('Impossible de garder cet enregistrement sur le téléphone.') } refreshREC(); drawStudio(); playUrl(urlOf(id)) }
     else { drawStudio(); studioNote('Je n’ai rien entendu. Réessaie un peu plus près du téléphone.') } };
   RECST = { id, mr, to: setTimeout(() => { if (mr.state !== 'inactive') mr.stop() }, VITEM[id].max) };
   mr.start(); drawStudio();
@@ -87,10 +91,10 @@ let noteTxt = '', clearArm = false;
 const studioNote = t => { noteTxt = t; const n = $('vNote'); if (n) n.textContent = t };
 function drawStudio() {
   const box = $('parExtra'); if (!box) return;
-  const SND_ITEMS = VOICE_ITEMS.filter(x => !x.opt), nLocal = VOICE_ITEMS.filter(x => LOCAL[x.id]).length, nAny = SND_ITEMS.filter(x => REC[x.id]).length, nOpt = VOICE_ITEMS.filter(x => x.opt && REC[x.id]).length, groups = [...new Set(VOICE_ITEMS.map(x => x.grp))];
+  const SND_ITEMS = VOICE_ITEMS.filter(x => !x.opt), nLocal = VOICE_ITEMS.filter(x => LOCAL[x.id]).length, nAny = SND_ITEMS.filter(x => REC[x.id]).length, nOpt = S.set.cheers ? VOICE_ITEMS.filter(x => x.opt && REC[x.id]).length : 0, groups = [...new Set(VOICE_ITEMS.map(x => x.grp))];
   box.innerHTML = '<div class="card studio"><h3>Ma voix</h3><p class="note" style="margin-top:0">Enregistre les sons que la voix du téléphone prononce mal. Ils remplacent aussitôt la voix de synthèse sur ce téléphone. ' +
     nAny + ' sur ' + SND_ITEMS.length + ' sons ont ta voix' + (nOpt ? ', et ' + nOpt + ' encouragement' + (nOpt > 1 ? 's' : '') : '') + ' (' + nLocal + ' enregistrés sur ce téléphone). Les encouragements sont facultatifs : sans eux, c’est la voix du téléphone qui félicite.</p>' +
-    groups.map(g => '<h4>' + esc(g) + '</h4>' + VOICE_ITEMS.filter(x => x.grp === g).map(x => { const on = RECST && RECST.id === x.id, has = !!REC[x.id], here = !!LOCAL[x.id];
+    groups.map(g => '<h4>' + esc(g) + '</h4>' + (g.includes('facultatif') ? '<label class="vtog"><input type="checkbox" id="vCheers"' + (S.set.cheers ? ' checked' : '') + '> Utiliser mes encouragements enregistrés à la place de la voix du téléphone</label>' : '') + VOICE_ITEMS.filter(x => x.grp === g).map(x => { const on = RECST && RECST.id === x.id, has = !!urlOf(x.id), here = !!LOCAL[x.id];
       return '<div class="vrow"><div><b>' + esc(x.say) + '</b><small>' + esc(x.tip) + (has ? ' · ' + (here ? 'enregistré sur ce téléphone' : 'livré avec l’appli') : '') + '</small></div>' +
         '<button class="vb rec' + (on ? ' on' : '') + '" data-rec="' + esc(x.id) + '" aria-label="' + (on ? 'Arrêter' : 'Enregistrer') + '">' + (on ? '■' : '●') + '</button>' +
         '<button class="vb" data-play="' + esc(x.id) + '"' + (has ? '' : ' disabled') + ' aria-label="Écouter">▶</button>' +
@@ -101,10 +105,11 @@ function drawStudio() {
     '<p class="note">Le fichier .zip contient un fichier audio par son et un index.json. Ajouté au dossier <code>audio/</code> du dépôt, il fait parler l’appli avec ta voix sur tous les téléphones.</p></div>';
 }
 PARENT_HOOKS.push(drawStudio);
+$('parExtra').addEventListener('change', e => { if (e.target.id === 'vCheers') { S.set.cheers = e.target.checked; save(); refreshREC(); drawStudio() } });
 $('parExtra').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.rec) record(b.dataset.rec);
-  else if (b.dataset.play) { stopSay(); playUrl(REC[b.dataset.play]) }
+  else if (b.dataset.play) { stopSay(); playUrl(urlOf(b.dataset.play)) }
   else if (b.dataset.del) { const id = b.dataset.del; delete LOCAL[id]; VDB.del(id).then(() => { refreshREC(); drawStudio() }) }
   else if (b.id === 'vZip') exportZip(false);
   else if (b.id === 'vShare') exportZip(true);
