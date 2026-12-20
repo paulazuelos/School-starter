@@ -88,6 +88,7 @@ section[hidden],[hidden]{display:none!important}
 .tile .emo{font-size:48px}
 .tile .ic{font:700 40px/1 Andika,sans-serif;height:48px;display:grid;place-items:center}
 .tile b{font-size:18px;font-weight:600;line-height:1.15}
+.tile{position:relative}.tile.rest{opacity:.5;filter:grayscale(.7)}.tile.nope{animation:shake .4s}.tile .zz{position:absolute;top:6px;right:8px;font-size:28px}
 .dots{display:flex;gap:4px;width:80%}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--c)}
 </style>
 <section id="dom" hidden>
@@ -174,7 +175,10 @@ section[hidden],[hidden]{display:none!important}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .btnbig{border-radius:22px;min-height:84px;font-size:24px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
 .btnbig .emo{font-size:40px}
-.go{background:var(--ok);color:#fff}.alt{background:var(--card);box-shadow:0 5px 0 var(--line)}
+.go{background:var(--ok);color:#fff}
+.sug{background:var(--so);color:#fff;width:100%;min-height:96px;font-size:24px;animation:pulse 1.8s infinite}.sug .emo{font-size:48px}
+#doneAgain.small{min-height:64px;font-size:18px}
+.btnrow:has(#doneAgain[hidden]){grid-template-columns:1fr}.alt{background:var(--card);box-shadow:0 5px 0 var(--line)}
 .lvup{background:var(--warn);color:#fff;border-radius:18px;padding:10px 16px;font-size:22px}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
@@ -182,6 +186,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 <section id="done" hidden>
   <div class="card donebox"><span id="doneBug"></span><h2 id="doneTitle">Bravo !</h2><div class="stars" id="doneStars"></div><div class="lvup" id="doneLv" hidden>Niveau suivant !</div><div class="emo sticker" id="doneSticker"></div><div id="doneStickName"></div></div>
+  <button class="btnbig sug" id="doneSug" hidden></button>
   <div class="btnrow"><button class="btnbig go" id="doneAgain"><span class="emo">🔁</span>Encore</button><button class="btnbig alt" data-home><span class="emo">🏠</span>Maison</button></div>
 </section>
 
@@ -251,6 +256,11 @@ section[hidden],[hidden]{display:none!important}
       <select id="pN"><option value="3">3 questions</option><option value="5">5 questions</option><option value="8">8 questions</option></select>
       <label for="pMax">Durée maximale d’une séance</label>
       <select id="pMax"><option value="0">Pas de limite</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select>
+      <label for="pRot">Proposer un autre exercice après</label>
+      <select id="pRot"><option value="0">Jamais</option><option value="2">2 séries d’affilée</option><option value="3">3 séries d’affilée</option><option value="5">5 séries d’affilée</option></select>
+      <label for="pRotMode">Quand c’est le moment de changer</label>
+      <select id="pRotMode"><option value="suggest">Proposer un autre exercice</option><option value="strict">Obliger à changer : l’exercice fait dodo</option></select>
+      <p class="note">Un exercice qui fait dodo se réveille dès qu’un autre exercice a été joué.</p>
     </div>
     <div class="card">
       <h3>Voix</h3>

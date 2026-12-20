@@ -14,7 +14,7 @@ const choices = (ans, pool, k) => { const o = shuffle(pool.filter(v => v !== ans
 /* ---------- sauvegarde ---------- */
 const KEY = 'petite-ecole-v1';
 const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, off: {}, updated: 0,
-  set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false } });
+  set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false, rot: 3, rotMode: 'suggest' }, run: { id: '', n: 0 }, lastp: {} });
 let S = def();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...def(), ...o, set: { ...def().set, ...(o.set || {}) } } } catch (e) {}
 const save = () => { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
@@ -114,6 +114,17 @@ const addEx = d => { EX[d.id] = d };
 /* exercices laissés actifs par les parents */
 const isOn = id => !(S.off || {})[id];
 const exOn = () => Object.values(EX).filter(x => isOn(x.id));
+/* changer d'exercice : séries d'affilée sur le même exercice */
+const dayKey = (x = new Date()) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+function noteRun(id) { S.run = S.run && S.run.id === id ? { id, n: S.run.n + 1 } : { id, n: 1 } }
+const needChange = id => S.set.rot > 0 && !!S.run && S.run.id === id && S.run.n >= S.set.rot;
+const resting = id => S.set.rotMode === 'strict' && needChange(id);
+const ask = n => /\?\s*$/.test(n) ? n : n + ' ?';   // « Combien ? » a déjà son point d'interrogation
+const SUGGEST = [];   // d'autres règles de choix peuvent s'ajouter ici (défis du jour)
+function suggestNext(ex) { const pool = exOn().filter(x => x.id !== ex && !resting(x.id)); if (!pool.length) return null;
+  for (const f of SUGGEST) { const id = f(ex); if (id && pool.some(x => x.id === id)) return id }
+  const sr = id => (S.st[id] || {}).series || 0, lp = id => (S.lastp || {})[id] || '';
+  return pool.slice().sort((a, b) => (sr(a.id) - sr(b.id)) || (lp(a.id) < lp(b.id) ? -1 : lp(a.id) > lp(b.id) ? 1 : 0))[0].id }
 const lvOf = id => Math.min(EX[id].levels.length, Math.max(1, S.lv[id] || 1));
 
 /* ---------- écrans ---------- */
@@ -134,7 +145,7 @@ function drawDom() {
   const d = DOMAINS.find(x => x.id === curDom);
   $('domTitle').textContent = d.name;
   $('tiles').innerHTML = exOn().filter(x => x.dom === curDom).map(x => { const l = lvOf(x.id), m = x.levels.length;
-    return '<button class="tile" data-ex="' + x.id + '" style="--c:' + d.c + '">' + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b><span class="dots">' + Array.from({ length: m }, (_, i) => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</span></button>' }).join('');
+    return '<button class="tile' + (resting(x.id) ? ' rest' : '') + '" data-ex="' + x.id + '" style="--c:' + d.c + '">' + (resting(x.id) ? '<span class="zz emo">😴</span>' : '') + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b><span class="dots">' + Array.from({ length: m }, (_, i) => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</span></button>' }).join('');
 }
 function drawAlbum() {
   $('albN').textContent = S.stickers.length + ' / ' + STICKERS.length;
@@ -198,14 +209,18 @@ function finishRun() {
   const up = r.good >= Math.ceil(r.n * .8) && r.l < max && lvOf(r.id) === r.l; if (up) S.lv[r.id] = r.l + 1;
   const free = STICKERS.map((_, i) => i).filter(i => !S.stickers.includes(i)); const sk = free.length ? pick(free) : pick(STICKERS.map((_, i) => i));
   const isNew = !S.stickers.includes(sk); if (isNew) S.stickers.push(sk);
+  noteRun(r.id); S.lastp = S.lastp || {}; S.lastp[r.id] = dayKey();
+  const sug = needChange(r.id) ? suggestNext(r.id) : null, tired = resting(r.id);
   save();
   show('done'); $('doneBug').innerHTML = bug();
   $('doneTitle').textContent = S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !';
   $('doneStars').innerHTML = r.res.map(ok => emo('⭐', ok ? '' : 'off')).join('');
   $('doneLv').hidden = !up;
+  const sb = $('doneSug'); sb.hidden = !sug; if (sug) { const x = EX[sug]; sb.dataset.ex = sug; sb.innerHTML = (x.icon ? emo(x.icon) : '<span class="let" style="font-size:40px">' + esc(x.ic) + '</span>') + 'On essaie : ' + esc(ask(x.name)) }
+  $('doneAgain').hidden = !!(sug && tired); $('doneAgain').classList.toggle('small', !!sug);
   $('doneSticker').textContent = STICKERS[sk][0]; $('doneStickName').textContent = (isNew ? 'Nouvel autocollant : ' : 'Encore ') + STICKERS[sk][1];
   beep(SND.win); confetti(); happy();
-  say([S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !', ...(up ? ['Tu passes au niveau suivant !'] : []), (isNew ? 'Tu gagnes un nouvel autocollant : ' : 'Tu gagnes encore ') + STICKERS[sk][1] + ' !']);
+  say([S.name ? 'Bravo ' + S.name + ' !' : 'Bravo !', ...(up ? ['Tu passes au niveau suivant !'] : []), (isNew ? 'Tu gagnes un nouvel autocollant : ' : 'Tu gagnes encore ') + STICKERS[sk][1] + ' !', ...(sug ? [400, 'Tu as beaucoup joué à : ' + r.ex.name + '.', ...(tired ? ['Il va faire dodo un peu.'] : []), 'Et si on essayait : ' + ask(EX[sug].name)] : [])]);
   if (S.set.max && Date.now() - sessionStart > S.set.max * 60000) setTimeout(() => { if (scr === 'done') { show('pause'); $('pauseBug').innerHTML = bug(); say(['C’est l’heure de la pause ! On rejoue plus tard ?']) } }, 4500);
 }
 
@@ -214,12 +229,12 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-home]')) { RUN = null; show('home'); return }
   const d = t.closest('[data-dom]'); if (d) { curDom = d.dataset.dom; beep(SND.tap); show('dom'); say(DOMAINS.find(x => x.id === curDom).say); return }
-  const x = t.closest('[data-ex]'); if (x) { beep(SND.tap); startEx(x.dataset.ex); return }
+  const x = t.closest('[data-ex]'); if (x) { const id = x.dataset.ex; if (resting(id)) { beep(SND.ko); x.classList.remove('nope'); void x.offsetWidth; x.classList.add('nope'); say(['Cet exercice fait dodo. Choisis-en un autre !']); return } beep(SND.tap); startEx(id); return }
   const s = t.closest('[data-st]'); if (s) { say(STICKERS[+s.dataset.st][1]); return }
 });
 $('quit').addEventListener('click', () => { RUN = null; show('dom') });
 $('again').addEventListener('click', () => { if (RUN && RUN.q) sayQ(RUN.q) });
-$('doneAgain').addEventListener('click', () => { if (RUN) startEx(RUN.id) });
+$('doneAgain').addEventListener('click', () => { if (RUN && !resting(RUN.id)) startEx(RUN.id) });
 $('albumBtn').addEventListener('click', () => { show('album'); say('Mon album') });
 $('parentBtn').addEventListener('click', () => show('gate'));
 $('pauseParent').addEventListener('click', () => show('gate'));
@@ -257,7 +272,7 @@ function testVoice() {
   setTimeout(voicesChanged, 1500);   // la liste arrive parfois après une première phrase
 }
 function drawParents() {
-  $('pName').value = S.name; $('pN').value = String(S.set.n); $('pMax').value = String(S.set.max); $('pRate').value = String(S.set.rate);
+  $('pName').value = S.name; $('pN').value = String(S.set.n); $('pMax').value = String(S.set.max); $('pRot').value = String(S.set.rot); $('pRotMode').value = S.set.rotMode; $('pRate').value = String(S.set.rate);
   fillVoices(); resetArm = false; $('pReset').className = 'btn danger'; $('pReset').textContent = 'Effacer la progression';
   $('pLevels').innerHTML = DOMAINS.map(d => Object.values(EX).filter(x => x.dom === d.id).map(x => { const s = S.st[x.id] || { ok: 0, tot: 0 };
     return '<div class="lvrow' + (isOn(x.id) ? '' : ' off') + '"><input type="checkbox" data-on="' + x.id + '"' + (isOn(x.id) ? ' checked' : '') + ' aria-label="' + esc(x.name) + ' actif"><div><b>' + esc(x.name) + '</b><small>' + esc(x.levels[lvOf(x.id) - 1]) + (s.tot ? ' · ' + s.ok + ' réussies sur ' + s.tot : '') + '</small></div><button data-lv="' + x.id + '" data-d="-1" aria-label="Baisser">−</button><output>' + lvOf(x.id) + '</output><button data-lv="' + x.id + '" data-d="1" aria-label="Monter">+</button></div>' }).join('')).join('');
@@ -267,6 +282,8 @@ const PARENT_HOOKS = [];
 $('pName').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 16); save() });
 $('pN').addEventListener('change', e => { S.set.n = +e.target.value; save() });
 $('pMax').addEventListener('change', e => { S.set.max = +e.target.value; save() });
+$('pRot').addEventListener('change', e => { S.set.rot = +e.target.value; save() });
+$('pRotMode').addEventListener('change', e => { S.set.rotMode = e.target.value; save() });
 $('pRate').addEventListener('change', e => { S.set.rate = +e.target.value; save() });
 $('pVoice').addEventListener('change', e => { S.set.voice = e.target.value; pickVoice(); save() });
 $('pTest').addEventListener('click', testVoice);
