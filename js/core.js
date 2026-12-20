@@ -13,7 +13,7 @@ const choices = (ans, pool, k) => { const o = shuffle(pool.filter(v => v !== ans
 
 /* ---------- sauvegarde ---------- */
 const KEY = 'petite-ecole-v1';
-const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, updated: 0,
+const def = () => ({ v: 1, name: '', stars: 0, series: 0, stickers: [], lv: {}, st: {}, off: {}, updated: 0,
   set: { n: 5, max: 0, voice: '', rate: 0.9, cheers: false } });
 let S = def();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...def(), ...o, set: { ...def().set, ...(o.set || {}) } } } catch (e) {}
@@ -111,6 +111,9 @@ const DOMAINS = [
 ];
 const EX = {};
 const addEx = d => { EX[d.id] = d };
+/* exercices laissés actifs par les parents */
+const isOn = id => !(S.off || {})[id];
+const exOn = () => Object.values(EX).filter(x => isOn(x.id));
 const lvOf = id => Math.min(EX[id].levels.length, Math.max(1, S.lv[id] || 1));
 
 /* ---------- écrans ---------- */
@@ -125,12 +128,12 @@ function drawHome() {
   $('homeBug').innerHTML = bug();
   $('hi').textContent = S.name ? 'Bonjour ' + S.name + ' !' : 'Bonjour !';
   $('nStars').textContent = S.stars; $('nStick').textContent = S.stickers.length;
-  $('doms').innerHTML = DOMAINS.filter(d => Object.values(EX).some(x => x.dom === d.id)).map(d => '<button class="dom" data-dom="' + d.id + '" style="background:' + d.c + '">' + emo(d.e) + '<b>' + d.name + '</b></button>').join('');
+  $('doms').innerHTML = DOMAINS.filter(d => exOn().some(x => x.dom === d.id)).map(d => '<button class="dom" data-dom="' + d.id + '" style="background:' + d.c + '">' + emo(d.e) + '<b>' + d.name + '</b></button>').join('');
 }
 function drawDom() {
   const d = DOMAINS.find(x => x.id === curDom);
   $('domTitle').textContent = d.name;
-  $('tiles').innerHTML = Object.values(EX).filter(x => x.dom === curDom).map(x => { const l = lvOf(x.id), m = x.levels.length;
+  $('tiles').innerHTML = exOn().filter(x => x.dom === curDom).map(x => { const l = lvOf(x.id), m = x.levels.length;
     return '<button class="tile" data-ex="' + x.id + '" style="--c:' + d.c + '">' + (x.icon ? emo(x.icon) : '<span class="ic">' + esc(x.ic) + '</span>') + '<b>' + esc(x.name) + '</b><span class="dots">' + Array.from({ length: m }, (_, i) => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</span></button>' }).join('');
 }
 function drawAlbum() {
@@ -257,7 +260,7 @@ function drawParents() {
   $('pName').value = S.name; $('pN').value = String(S.set.n); $('pMax').value = String(S.set.max); $('pRate').value = String(S.set.rate);
   fillVoices(); resetArm = false; $('pReset').className = 'btn danger'; $('pReset').textContent = 'Effacer la progression';
   $('pLevels').innerHTML = DOMAINS.map(d => Object.values(EX).filter(x => x.dom === d.id).map(x => { const s = S.st[x.id] || { ok: 0, tot: 0 };
-    return '<div class="lvrow"><div><b>' + esc(x.name) + '</b><small>' + esc(x.levels[lvOf(x.id) - 1]) + (s.tot ? ' · ' + s.ok + ' réussies sur ' + s.tot : '') + '</small></div><button data-lv="' + x.id + '" data-d="-1" aria-label="Baisser">−</button><output>' + lvOf(x.id) + '</output><button data-lv="' + x.id + '" data-d="1" aria-label="Monter">+</button></div>' }).join('')).join('');
+    return '<div class="lvrow' + (isOn(x.id) ? '' : ' off') + '"><input type="checkbox" data-on="' + x.id + '"' + (isOn(x.id) ? ' checked' : '') + ' aria-label="' + esc(x.name) + ' actif"><div><b>' + esc(x.name) + '</b><small>' + esc(x.levels[lvOf(x.id) - 1]) + (s.tot ? ' · ' + s.ok + ' réussies sur ' + s.tot : '') + '</small></div><button data-lv="' + x.id + '" data-d="-1" aria-label="Baisser">−</button><output>' + lvOf(x.id) + '</output><button data-lv="' + x.id + '" data-d="1" aria-label="Monter">+</button></div>' }).join('')).join('');
   for (const f of PARENT_HOOKS) f();
 }
 const PARENT_HOOKS = [];
@@ -267,6 +270,9 @@ $('pMax').addEventListener('change', e => { S.set.max = +e.target.value; save() 
 $('pRate').addEventListener('change', e => { S.set.rate = +e.target.value; save() });
 $('pVoice').addEventListener('change', e => { S.set.voice = e.target.value; pickVoice(); save() });
 $('pTest').addEventListener('click', testVoice);
+$('pLevels').addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.on; if (!id) return; S.off = S.off || {};
+  if (!e.target.checked && exOn().length <= 1) { e.target.checked = true; $('pLevelsNote').textContent = 'Il faut garder au moins un exercice actif.'; return }
+  if (e.target.checked) delete S.off[id]; else S.off[id] = 1; if (S.defis) S.defis.d = ''; save(); drawParents() });
 $('pLevels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const id = b.dataset.lv; S.lv[id] = Math.min(EX[id].levels.length, Math.max(1, lvOf(id) + +b.dataset.d)); save(); drawParents() });
 $('pReset').addEventListener('click', () => { if (!resetArm) { resetArm = true; $('pReset').className = 'btn danger sure'; $('pReset').textContent = 'Confirmer : tout effacer ?'; return }
   const keep = { name: S.name, set: S.set }; S = { ...def(), ...keep }; save(); drawParents() });

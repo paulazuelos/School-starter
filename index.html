@@ -226,8 +226,9 @@ section[hidden],[hidden]{display:none!important}
 .par input[type=text],.par select{width:100%;font:600 16px Fredoka,sans-serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 .par .btn{border-radius:14px;padding:12px 16px;background:var(--bg);font:600 16px Fredoka,sans-serif;min-height:48px}
 .par .note{color:var(--soft);font-size:14px;margin:6px 0 0}
-.lvrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px 44px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lvrow{display:grid;grid-template-columns:30px minmax(0,1fr) 44px 40px 44px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .lvrow b{font:600 16px Fredoka,sans-serif;display:block}.lvrow small{color:var(--soft)}
+.lvrow input{width:24px;height:24px;accent-color:var(--red)}.lvrow.off>div,.lvrow.off output{opacity:.45}
 .lvrow button{height:44px;border-radius:12px;background:var(--bg);font:600 22px Fredoka,sans-serif}
 .lvrow output{text-align:center;font:600 20px Fredoka,sans-serif}
 .danger{background:#ffe1cc!important;color:#8a3b07}
@@ -261,7 +262,7 @@ section[hidden],[hidden]{display:none!important}
       <p class="note" id="pVoiceNote"></p>
     </div>
     <div id="parExtra"></div>
-    <div class="card"><h3>Niveaux</h3><div id="pLevels"></div><p class="note">Un niveau monte tout seul quand l’enfant réussit 4 questions sur 5 du premier coup.</p></div>
+    <div class="card"><h3>Exercices et niveaux</h3><div id="pLevels"></div><p class="note" id="pLevelsNote">Décoche un exercice pour le retirer des jeux proposés à l’enfant. Un niveau monte tout seul quand l’enfant réussit 4 questions sur 5 du premier coup.</p></div>
     <div class="card"><h3>Remise à zéro</h3><button class="btn danger" id="pReset">Effacer la progression</button></div>
   </div>
 </section>
