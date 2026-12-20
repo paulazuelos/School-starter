@@ -43,9 +43,9 @@ function tracer(st, api, ch, tol, okParts) {
     $('tstart').setAttribute('cx', s.pts[0][0]); $('tstart').setAttribute('cy', s.pts[0][1]); $('tnum').setAttribute('x', s.pts[0][0]); $('tnum').setAttribute('y', s.pts[0][1] + 3); $('tnum').textContent = strokes.length > 1 ? si + 1 : '';
     k = 0; demo() };
   /* la bille parcourt le trait pour montrer le sens */
-  function demo() { cancelAnimationFrame(anim); clearTimeout(idle); const pts = cur().pts, t0 = performance.now(), dur = 600 + pts.length * 18;
+  function demo() { cancelAnimationFrame(anim); clearTimeout(idle); if (finished || !cur()) return; const pts = cur().pts, t0 = performance.now(), dur = 600 + pts.length * 18;
     ball.style.display = '';
-    const tick = t => { if (!svg.isConnected || drawing) { ball.style.display = 'none'; return } const f = Math.min(1, (t - t0) / dur), p = pts[Math.round(f * (pts.length - 1))];
+    const tick = t => { if (!svg.isConnected || drawing) { ball.style.display = 'none'; return } const f = Math.max(0, Math.min(1, (t - t0) / dur)), p = pts[Math.round(f * (pts.length - 1))];
       ball.setAttribute('cx', p[0]); ball.setAttribute('cy', p[1]); if (f < 1) anim = requestAnimationFrame(tick); else idle = setTimeout(demo, 1800) };
     anim = requestAnimationFrame(tick) }
   const toSvg = e => { const m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m); return [q.x, q.y] };
