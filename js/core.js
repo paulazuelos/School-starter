@@ -138,8 +138,9 @@ function nextQ() {
   if (RUN.i >= RUN.n) return finishRun();
   let q; for (let k = 0; k < 25; k++) { q = RUN.ex.gen(RUN.l); if (!RUN.seen.includes(q.key)) break }
   RUN.seen.push(q.key); RUN.q = q; RUN.miss = 0; RUN.lock = false;
-  drawProg(); const st = $('stage'); st.innerHTML = '';
-  if (q.mount) { q.mount(st, API); RUN.sayP = sayQ(q) }
+  /* une zone neuve par question : les gestes d'une question précédente ne restent pas actifs */
+  drawProg(); $('stage').innerHTML = '<div class="qbox"></div>'; const st = $('stage').firstChild;
+  if (q.mount) { q.mount(st, API); RUN.sayP = q.selfSay ? Promise.resolve() : sayQ(q) }
   else renderPick(q, st);
 }
 function drawProg() { $('prog').innerHTML = Array.from({ length: RUN.n }, (_, i) => '<i class="' + (i < RUN.res.length ? (RUN.res[i] ? 'ok' : 'mid') : i === RUN.i ? 'cur' : '') + '"></i>').join('') }
@@ -153,15 +154,15 @@ function renderPick(q, st) {
 async function good(extra) {
   if (RUN.lock) return; RUN.lock = true;
   RUN.res.push(RUN.miss === 0); if (RUN.miss === 0) RUN.good++;
-  RUN.i++; drawProg(); beep(SND.ok); happy(); const pr = $('prompt'); if (pr) pr.classList.remove('hid');
+  RUN.i++; drawProg(); beep(SND.ok); happy(); const pr = $('prompt'); if (pr) pr.classList.remove('hid'); if (RUN.q.onOk) RUN.q.onOk();
   const tok = RUN;
   await say([bravo(), ...(extra || [])]);
   await wait(250);
   if (RUN === tok && scr === 'play') nextQ();
 }
 /* mauvaise réponse : on encourage à réessayer, et on aide après deux erreurs */
-function miss() { RUN.miss++; beep(SND.ko); say([encore()]); return RUN.miss }
-const API = { ok: extra => good(extra), no: () => miss(), say: p => say(p) };
+function miss(parts) { RUN.miss++; beep(SND.ko); say(parts || [encore()]); return RUN.miss }
+const API = { ok: extra => good(extra), no: parts => miss(parts), say: p => say(p) };
 
 $('stage').addEventListener('click', e => {
   if (!RUN || RUN.lock || RUN.q.mount) return;

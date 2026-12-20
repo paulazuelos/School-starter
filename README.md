@@ -26,6 +26,10 @@ Les niveaux suivent les programmes de maternelle de 2025.
 | Les paires | Points/chiffres, doigts/chiffres, points/doigts, dé/chiffres, chiffres/doigts |
 | Plus ou moins | Le plus, le moins, autant, le plus grand nombre |
 | Le chemin des nombres | Nombre caché jusqu'à 5, 10, 20, 30 ; juste avant, juste après |
+| Remplis le panier | Mettre exactement N objets : jusqu'à 3, 5, 10, puis autant que le dé ou que les doigts |
+| Cache-cache | « 5 coccinelles en tout, combien sous la feuille ? » jusqu'à 5, 7, 10 |
+| La boîte magique | On met des bonbons dans une boîte, on en ajoute ou on en enlève : combien dedans ? |
+| Les suites de motifs | AB, AAB/ABB, ABC, motifs plus longs, image manquante au milieu |
 
 ### Lettres
 | Exercice | Niveaux |
@@ -34,6 +38,7 @@ Les niveaux suivent les programmes de maternelle de 2025.
 | Lettres jumelles | Lettres différentes, puis qui se ressemblent (E/F, M/N, O/Q…) |
 | Le train des lettres | Lettre manquante de A à F, de A à J, tout l'alphabet, sans aide |
 | Grande et petite lettre | Voyelles, lettres faciles, toutes, b/d/p/q |
+| Mon prénom | Lettres mobiles : avec le modèle, modèle qui se cache, sans modèle |
 
 ### Sons
 L'ordre suit les recommandations : d'abord les syllabes, puis les voyelles, puis les consonnes qui se prolongent (f, v, s, z, ch, j, l, r, m, n), enfin p, b, t, d, k, g. La voix nomme chaque image en l'éclairant.
@@ -53,6 +58,8 @@ L'ordre suit les recommandations : d'abord les syllabes, puis les voyelles, puis
 |---|---|
 | Le mot et l'image | 10 mots, 30 mots, tous les mots, puis l'image vers le mot |
 | Les mots jumeaux | Retrouver le même mot parmi des mots qui se ressemblent |
+| Écris le mot | Lettres mobiles : copier, modèle qui se cache, de mémoire |
+| J'écris ce que j'entends | Mots réguliers (une lettre par son) de 2-3, 4, puis 5 lettres et plus ; l'aide fait entendre le son à chercher |
 | Lis la syllabe | Reconnaître une syllabe écrite (MA, LI, RO…) parmi 2, 3, puis des syllabes proches |
 
 Le lexique (`js/data.js`) compte une centaine de mots illustrés par des emojis, chacun découpé en syllabes orales et en sons.

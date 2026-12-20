@@ -99,7 +99,8 @@ section[hidden],[hidden]{display:none!important}
 <style>
 .prog{flex:1;display:flex;gap:6px}.prog i{flex:1;height:14px;border-radius:7px;background:rgba(0,0,0,.12)}
 .prog i.ok{background:var(--ok)}.prog i.mid{background:var(--warn)}.prog i.cur{background:var(--card);box-shadow:inset 0 0 0 3px var(--red)}
-#stage{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center}
+#stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.qbox{display:flex;flex-direction:column;gap:14px}
 .prompt{background:var(--card);border-radius:26px;box-shadow:0 6px 0 var(--line);padding:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:120px;position:relative}
 .prompt.hid>*{visibility:hidden}.prompt.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:80px;color:var(--line)}
 .big{font-size:96px;line-height:1}
@@ -135,6 +136,33 @@ section[hidden],[hidden]{display:none!important}
   <div id="stage"></div>
 </section>
 
+<style>
+.basket{position:relative;display:flex;align-items:center;justify-content:center;min-height:120px}
+.basket .bk{font-size:120px;opacity:.95}
+.inb{position:absolute;inset:18px 18% 26px;display:flex;flex-wrap:wrap;gap:0;justify-content:center;align-content:center}
+.inb .pi{font-size:30px;padding:0}
+.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:var(--card);border-radius:22px;padding:10px;box-shadow:0 5px 0 var(--line)}
+.pool .pi{font-size:42px;padding:2px}
+.hide{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;width:100%}
+.leafwrap{position:relative;min-width:110px;min-height:90px;display:grid;place-items:center}
+.under{visibility:hidden}.under.seen{visibility:visible}
+.leaf{position:absolute;inset:-10px;font-size:110px;display:grid;place-items:center;transition:transform .8s,opacity .8s}
+.leaf.away{transform:translate(70px,-40px) rotate(40deg);opacity:.25}
+.scene{position:relative;flex-direction:column;min-height:250px;overflow:hidden}
+.outside{min-height:44px;display:flex;gap:2px;justify-content:center;font-size:34px}
+.inside{display:flex;flex-wrap:wrap;justify-content:center;font-size:30px;max-width:220px}
+.flyc{position:absolute;left:50%;top:50%;font-size:40px;pointer-events:none}
+.motif{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:38px}
+.motif .q{width:46px;height:46px;border-radius:12px;background:#fff3c4;box-shadow:inset 0 0 0 3px var(--warn);display:grid;place-items:center;font:700 28px Fredoka,sans-serif;color:#c47a00}
+.model.gone{visibility:hidden}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{width:46px;height:58px;border-radius:12px;border:3px dashed var(--line);display:grid;place-items:center;font:700 32px Andika,sans-serif;background:rgba(255,255,255,.4)}
+.slot.f{border-style:solid;border-color:var(--ok);background:var(--card);animation:pop .3s}
+.ltiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ltile{width:58px;height:64px;border-radius:16px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:34px}
+.ltile.used{visibility:hidden}
+.ltile.nope{animation:shake .4s;background:#ffe1cc}
+</style>
 <!-- FIN DE SÉRIE -->
 <style>
 .donebox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:18px}
@@ -236,6 +264,7 @@ section[hidden],[hidden]{display:none!important}
 <script src="js/core.js"></script>
 <script src="js/ex-choix.js"></script>
 <script src="js/ex-sons.js"></script>
+<script src="js/ex-manip.js"></script>
 <script src="js/start.js"></script>
 </body>
 </html>

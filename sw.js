@@ -1,9 +1,9 @@
 // Garde l'appli en mémoire pour qu'elle marche sans connexion.
 // Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'petite-ecole-v2';
+const VERSION = 'petite-ecole-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'js/data.js', 'js/core.js', 'js/ex-choix.js', 'js/ex-sons.js', 'js/start.js',
+  'js/data.js', 'js/core.js', 'js/ex-choix.js', 'js/ex-sons.js', 'js/ex-manip.js', 'js/start.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/fredoka-latin-500-normal.woff2', 'fonts/fredoka-latin-600-normal.woff2', 'fonts/fredoka-latin-700-normal.woff2',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2'

@@ -59,7 +59,8 @@ const PHON = [
  {id:'l',fb:'le',ex:'LUNE',lettre:'L',g:4},{id:'r',fb:'re',ex:'RAT',lettre:'R',g:4},
  {id:'m',fb:'me',ex:'MAMAN',lettre:'M',g:5},{id:'n',fb:'ne',ex:'NEZ',lettre:'N',g:5},
  {id:'p',fb:'pe',ex:'PAPA',lettre:'P',g:6},{id:'b',fb:'be',ex:'BÉBÉ',lettre:'B',g:6},{id:'t',fb:'te',ex:'TÉLÉ',lettre:'T',g:6},
- {id:'d',fb:'de',ex:'DÉ',lettre:'D',g:6},{id:'k',fb:'que',ex:'CAFÉ',lettre:'K',g:6},{id:'g',fb:'gue',ex:'GÂTEAU',g:6}
+ {id:'d',fb:'de',ex:'DÉ',lettre:'D',g:6},{id:'k',fb:'que',ex:'CAFÉ',lettre:'K',g:6},{id:'g',fb:'gue',ex:'GÂTEAU',g:6},
+ {id:'w',fb:'ou',ex:'KIWI'},{id:'y',fb:'ye',ex:'CRAYON'},{id:'è',fb:'è',ex:'LAIT'},{id:'eu',fb:'eu',ex:'FEU'}
 ];
 const PH = Object.fromEntries(PHON.map(p => [p.id, p]));
 
