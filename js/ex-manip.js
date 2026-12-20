@@ -71,7 +71,7 @@ addEx({ id: 'motifs', dom: 'nb', name: 'Les suites de motifs', icon: '🔴', lev
       say: [l === 5 ? 'Quelle image manque dans la suite ?' : 'Quelle image vient ensuite ?'] } } });
 
 /* ---------- lettres mobiles : B3, D3, D4 ---------- */
-const LN = c => ({ 'É': 'é', 'È': 'è', 'Ê': 'ê', '-': 'tiret' })[c] || L(plain(c)) || c;
+const LN = c => LNAME[c] || L(plain(c)) || c;
 const LOOK_FLAT = [...new Set(LOOKALIKE.flat())];
 function builder(st, api, o) {
   const letters = [...o.word], extra = [];

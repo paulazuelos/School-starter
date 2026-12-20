@@ -51,8 +51,8 @@ const byW = Object.fromEntries(LEX.map(x => [x.w, x]));
    ex = mot exemple ; fb = ce que dit la voix du téléphone tant que la voix du parent n'est pas enregistrée ;
    lettre = lettre qui « chante » ce son (pour « La lettre qui chante »). */
 const PHON = [
- {id:'a',fb:'a',ex:'CHAT',lettre:'A',g:1},{id:'i',fb:'i',ex:'LIT',lettre:'I',g:1},{id:'o',fb:'o',ex:'VÉLO',lettre:'O',g:1},
- {id:'u',fb:'u',ex:'JUS',lettre:'U',g:1},{id:'é',fb:'é',ex:'BÉBÉ',lettre:'É',g:2},{id:'ou',fb:'ou',ex:'LOUP',g:2},
+ {id:'a',fb:'ah',ex:'CHAT',lettre:'A',g:1},{id:'i',fb:'i',ex:'LIT',lettre:'I',g:1},{id:'o',fb:'oh',ex:'VÉLO',lettre:'O',g:1},
+ {id:'u',fb:'u',ex:'JUS',lettre:'U',g:1},{id:'é',fb:'et',ex:'BÉBÉ',lettre:'É',g:2},{id:'ou',fb:'où',ex:'LOUP',g:2},
  {id:'on',fb:'on',ex:'BALLON',g:2},{id:'an',fb:'an',ex:'DENT',g:2},{id:'in',fb:'in',ex:'LAPIN',g:2},
  {id:'f',fb:'fe',ex:'FEU',lettre:'F',g:3},{id:'v',fb:'ve',ex:'VÉLO',lettre:'V',g:3},{id:'s',fb:'se',ex:'SAC',lettre:'S',g:3},
  {id:'z',fb:'ze',ex:'ZÈBRE',lettre:'Z',g:3},{id:'ch',fb:'che',ex:'CHAT',g:3},{id:'j',fb:'je',ex:'JUS',lettre:'J',g:3},
@@ -60,13 +60,15 @@ const PHON = [
  {id:'m',fb:'me',ex:'MAMAN',lettre:'M',g:5},{id:'n',fb:'ne',ex:'NEZ',lettre:'N',g:5},
  {id:'p',fb:'pe',ex:'PAPA',lettre:'P',g:6},{id:'b',fb:'be',ex:'BÉBÉ',lettre:'B',g:6},{id:'t',fb:'te',ex:'TÉLÉ',lettre:'T',g:6},
  {id:'d',fb:'de',ex:'DÉ',lettre:'D',g:6},{id:'k',fb:'que',ex:'CAFÉ',lettre:'K',g:6},{id:'g',fb:'gue',ex:'GÂTEAU',g:6},
- {id:'w',fb:'ou',ex:'KIWI'},{id:'y',fb:'ye',ex:'CRAYON'},{id:'è',fb:'è',ex:'LAIT'},{id:'eu',fb:'eu',ex:'FEU'}
+ {id:'w',fb:'ou',ex:'KIWI'},{id:'y',fb:'ye',ex:'CRAYON'},{id:'è',fb:'ai',ex:'LAIT'},{id:'eu',fb:'eu',ex:'FEU'}
 ];
 const PH = Object.fromEntries(PHON.map(p => [p.id, p]));
 
-/* Noms des lettres, écrits pour que la voix du téléphone les prononce bien */
+/* Noms des lettres, écrits comme dans le dictionnaire (« elle », « emme », « effe »…) :
+   la voix du téléphone lit ces mots d'un trait, alors qu'elle épelle des graphies inventées comme « èle ». */
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const LNAME = {A:'a',B:'bé',C:'cé',D:'dé',E:'eu',F:'èfe',G:'gé',H:'ache',I:'i',J:'ji',K:'ka',L:'èle',M:'ème',N:'ène',O:'o',P:'pé',Q:'ku',R:'ère',S:'èsse',T:'té',U:'u',V:'vé',W:'double vé',X:'ixe',Y:'i grec',Z:'zède'};
+const LNAME = {A:'a',B:'bé',C:'cé',D:'dé',E:'eu',F:'effe',G:'gé',H:'hache',I:'i',J:'ji',K:'ka',L:'elle',M:'emme',N:'enne',O:'oh',P:'pé',Q:'ku',R:'erre',S:'esse',T:'té',U:'u',V:'vé',W:'double vé',X:'ixe',Y:'i grec',Z:'zède',
+  'É':'e accent aigu','È':'e accent grave','Ê':'e accent circonflexe','-':'tiret'};
 const LOOKALIKE = [['E','F'],['M','N'],['O','Q','C','G'],['P','R','B'],['V','W','Y'],['I','L','T'],['K','X'],['U','V'],['H','N']];
 const LOW_LOOK = [['b','d','p','q'],['n','u','h'],['m','w','n'],['i','l','j'],['a','o','e']];
 

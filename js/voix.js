@@ -83,7 +83,7 @@ async function exportZip(share) {
 }
 
 /* ---------- studio dans l'espace parents ---------- */
-let noteTxt = '';
+let noteTxt = '', clearArm = false;
 const studioNote = t => { noteTxt = t; const n = $('vNote'); if (n) n.textContent = t };
 function drawStudio() {
   const box = $('parExtra'); if (!box) return;
@@ -97,6 +97,7 @@ function drawStudio() {
         '<button class="vb" data-del="' + esc(x.id) + '"' + (here ? '' : ' disabled') + ' aria-label="Supprimer">✕</button></div>' }).join('')).join('') +
     '<p class="note" id="vNote">' + esc(noteTxt) + '</p>' +
     '<div class="vexp"><button class="btn" id="vShare">Envoyer les enregistrements</button><button class="btn" id="vZip">Télécharger le .zip</button></div>' +
+    (nLocal ? '<p style="margin:10px 0 0"><button class="btn danger' + (clearArm ? ' sure' : '') + '" id="vClear">' + (clearArm ? 'Confirmer : effacer les ' + nLocal + ' enregistrements de ce téléphone ?' : 'Utiliser les sons livrés avec l’appli (effacer ceux de ce téléphone)') + '</button></p>' : '') +
     '<p class="note">Le fichier .zip contient un fichier audio par son et un index.json. Ajouté au dossier <code>audio/</code> du dépôt, il fait parler l’appli avec ta voix sur tous les téléphones.</p></div>';
 }
 PARENT_HOOKS.push(drawStudio);
@@ -107,4 +108,6 @@ $('parExtra').addEventListener('click', e => {
   else if (b.dataset.del) { const id = b.dataset.del; delete LOCAL[id]; VDB.del(id).then(() => { refreshREC(); drawStudio() }) }
   else if (b.id === 'vZip') exportZip(false);
   else if (b.id === 'vShare') exportZip(true);
+  else if (b.id === 'vClear') { if (!clearArm) { clearArm = true; return drawStudio() } clearArm = false;
+    Promise.all(Object.keys(LOCAL).map(id => VDB.del(id))).then(() => { LOCAL = {}; refreshREC(); studioNote('Les enregistrements de ce téléphone sont effacés : l’appli utilise ceux livrés avec elle.'); drawStudio() }) }
 });

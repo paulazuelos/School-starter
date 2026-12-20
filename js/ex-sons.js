@@ -1,16 +1,22 @@
 /* Lot 2 : conscience phonologique (syllabes, rimes, attaques, sons, lettres et sons, fusion) et premières syllabes écrites.
    Tout repose sur le lexique de data.js, où chaque mot est découpé en syllabes orales et en phonèmes. */
 
-/* Écrit une syllabe orale pour que la voix du téléphone la prononce (ex. ['b','a'] -> « ba »). */
+/* Écrit une syllabe orale avec l'orthographe française la plus courante, pour que la voix du téléphone la lise
+   comme un mot (ex. ['k','a'] -> « ca », ['m','è'] -> « mai », ['p','w','a'] -> « poi ») et ne l'épelle pas. */
 const SOFT = new Set(['i', 'é', 'è', 'e', 'eu', 'in']);
+const ALONE = { a: 'ah', o: 'oh', é: 'et', è: 'ai', i: 'i', u: 'u', ou: 'où', on: 'on', an: 'an', in: 'hein', eu: 'eux' };
 function sylText(s) {
+  if (s.length === 1 && ALONE[s[0]]) return ALONE[s[0]];
   let t = '';
   s.forEach((p, i) => { const nx = s[i + 1], last = i === s.length - 1;
-    if (p === 'k') t += nx && SOFT.has(nx) ? 'qu' : last ? 'que' : 'k';
-    else if (p === 'g') t += nx && SOFT.has(nx) ? 'gu' : last ? 'gue' : 'g';
-    else if (p === 'w') t += 'ou';
-    else if (p === 'y') t += last ? 'ille' : i > 0 && !VOW.has(s[i - 1]) ? 'i' : 'y';
-    else if (p === 's') t += last && i > 0 ? 'sse' : 's';
+    if (p === 'k') t += last ? 'que' : nx && SOFT.has(nx) ? 'qu' : 'c';
+    else if (p === 'g') t += last ? 'gue' : nx && SOFT.has(nx) ? 'gu' : 'g';
+    else if (p === 'w') t += nx === 'a' ? 'o' : 'ou';
+    else if (p === 'a' && s[i - 1] === 'w') t += 'i';
+    else if (p === 'è') t += nx === 'y' && i + 1 === s.length - 1 ? 'ei' : 'ai';
+    else if (p === 'y') t += last ? (s[i - 1] === 'è' ? 'l' : 'ille') : i > 0 && !VOW.has(s[i - 1]) ? 'i' : 'y';
+    else if (p === 's') t += last && i > 0 ? (VOW.has(s[i - 1]) ? 'sse' : 'se') : 's';
+    else if (p === 'j') t += last ? 'ge' : 'j';
     else if (p === 'e') t += 'e';
     else if (last && !VOW.has(p) && !['r', 'l'].includes(p)) t += p + 'e';
     else t += p; });
